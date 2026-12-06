@@ -164,9 +164,63 @@ function importHealth(text){
 }
 async function importHealthFile(file){if(!file)return;try{if(file.size>500000)throw Error('Файл слишком большой');importHealth(await file.text())}catch(e){alert(e.message)}}
 function healthSummary(){const rows=healthRows();return '<div class="section-title"><h2>Здоровье</h2>'+btn('Открыть',"go('health')")+'</div><section class="panel"><div class="row spread"><h3>Apple Health</h3><span class="tag">'+(rows.length?'Локальные данные':'Не подключено')+'</span></div><p class="muted" style="margin:8px 0">'+(rows.length?'Последние измерения: '+fmt(rows.map(r=>r.date).sort().at(-1)):'Импорт показателей с iPhone через приложение «Команды».')+'</p>'+btn(rows.length?'Показатели здоровья':'Импорт из «Здоровья»',"go('health')",'wide')+'</section>'}
+
+let pulseDBPromise=null,pulsePreview=null,pulseBusy=false;
+function pulseDB(){
+ if(!pulseDBPromise)pulseDBPromise=new Promise((resolve,reject)=>{
+  const request=indexedDB.open('training-pulse-v1',1);
+  request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains('samples'))db.createObjectStore('samples',{keyPath:'id'}).createIndex('time','time')};
+  request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+ }).catch(e=>{pulseDBPromise=null;throw e});
+ return pulseDBPromise;
+}
+function decodePulse(text){
+ const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+ if(lines.shift()!=='pulse-v1'||!lines.length)throw Error('Первая строка должна быть pulse-v1.');
+ const rows=new Map();
+ for(const [i,line] of lines.entries()){
+  const [stamp,num,...extra]=line.split('|').map(v=>v.trim());const time=Date.parse(stamp);
+  const match=(num||'').match(/^(\d+(?:[.,]\d+)?)(?:\s*(?:count\/min|число\/мин|уд\/мин|bpm))?$/i);
+  if(extra.length||!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(stamp)||!Number.isFinite(time)||!match)throw Error('Ошибка строки '+(i+2)+': нужна дата ISO 8601 с часовым поясом и число пульса.');
+  const value=Number(match[1].replace(',','.'));if(value<=0||value>350)throw Error('Некорректный пульс в строке '+(i+2));
+  const id=new Date(time).toISOString()+'|'+value;rows.set(id,{id,time,value});
+ }
+ return [...rows.values()];
+}
+async function loadPulsePreview(){
+ try{const db=await pulseDB();pulsePreview=await new Promise((resolve,reject)=>{
+  const tx=db.transaction('samples','readonly'),store=tx.objectStore('samples'),result={count:0,latest:[]},count=store.count(),first=store.index('time').openCursor(),last=store.index('time').openCursor(null,'prev');
+  count.onsuccess=()=>result.count=count.result;first.onsuccess=()=>{if(first.result)result.first=first.result.value.time};
+  last.onsuccess=()=>{if(last.result&&result.latest.length<50){result.latest.push(last.result.value);last.result.continue()}};
+  tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error);
+ });if(tab==='health'){const el=$('#pulseHistory');if(el)el.innerHTML=pulseHistoryHTML()}
+ }catch(e){if(tab==='health'){const el=$('#pulseHistory');if(el)el.textContent='Не удалось открыть хранилище пульса.'}}
+}
+function pulseHistoryHTML(){
+ const p=pulsePreview;if(!p)return '<p class="muted">Загрузка локальной истории…</p>';
+ if(!p.count)return '<p class="muted">История обычного пульса ещё не загружена.</p>';
+ const format=t=>new Date(t).toLocaleString('ru-RU');
+ return '<div class="stat metric-pink">'+p.latest[0].value.toLocaleString('ru-RU')+' <small>уд/мин</small></div><p class="muted">'+format(p.latest[0].time)+'</p><p>Измерений: '+p.count.toLocaleString('ru-RU')+'</p><small>Период: '+format(p.first)+' — '+format(p.latest[0].time)+'</small><details><summary>Последние 50 измерений</summary>'+p.latest.map(r=>'<div class="row spread item"><small>'+format(r.time)+'</small><b>'+r.value.toLocaleString('ru-RU')+' уд/мин</b></div>').join('')+'</details>';
+}
+async function importPulseFile(file){
+ if(!file||pulseBusy)return;pulseBusy=true;const el=$('#pulseStatus');if(el)el.textContent='Импорт измерений…';
+ try{
+ if(file.size>30000000)throw Error('Разделите историю на файлы до 30 МБ.');
+ const rows=decodePulse(await file.text()),db=await pulseDB();
+ await new Promise((resolve,reject)=>{const tx=db.transaction('samples','readwrite'),store=tx.objectStore('samples');for(const r of rows)store.put(r);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Не удалось сохранить данные'))});
+ await loadPulsePreview();if(el)el.textContent='Обработано уникальных измерений из файла: '+rows.length.toLocaleString('ru-RU')+'. Повторный импорт не создаёт дубликатов.';
+ }catch(e){if(el)el.textContent='Ошибка: '+e.message;else alert(e.message)}finally{pulseBusy=false}
+}
+async function exportPulse(){
+ try{const db=await pulseDB(),rows=await new Promise((resolve,reject)=>{const req=db.transaction('samples','readonly').objectStore('samples').index('time').getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
+ if(!rows.length){alert('Нет измерений');return}download('pulse-history.txt','pulse-v1\n'+rows.map(r=>new Date(r.time).toISOString()+'|'+r.value).join('\n'),'text/plain;charset=utf-8');
+ }catch(e){alert('Не удалось экспортировать пульс: '+e.message)}
+}
+function pulsePanel(){return '<section class="panel"><div class="row spread"><h3>Пульс · все измерения</h3><span class="tag">Apple Health</span></div><div id="pulseHistory">'+pulseHistoryHTML()+'</div><div style="margin-top:12px">'+btn('Импорт TXT с пульсом',"$('#pulseFile').click()",'primary wide')+'</div><input hidden type="file" id="pulseFile" accept=".txt,text/plain" onchange="importPulseFile(this.files[0])"><p id="pulseStatus" class="muted" role="status"></p><div style="margin-top:8px">'+btn('Экспорт истории пульса','exportPulse()','wide')+'</div><small>Измерения хранятся отдельно, в IndexedDB. Для резервной копии пульса используйте этот экспорт, а не JSON журнала.</small></section>'}
+
 function healthView(){
  const rows=healthRows();
- return '<h2>Здоровье</h2><p class="muted">Показатели из Apple Health. Данные не передаются на сервер.</p><div class="grid metric-grid">'+Object.entries(healthTypes).map(([k,t])=>{const a=rows.filter(r=>r.type===k).sort((a,b)=>a.date.localeCompare(b.date)),last=a.at(-1);return '<section class="panel"><small>'+t.name+'</small><div class="stat metric-'+t.color+'">'+(last?last.value.toLocaleString('ru-RU',{maximumFractionDigits:2}):'—')+'</div><small>'+t.unit+(last?' · '+fmt(last.date):'')+'</small>'+(a.length?'<details><summary>История · '+a.length+'</summary>'+a.slice().reverse().map(r=>'<div class="item"><small>'+fmt(r.date)+'</small><div>'+r.value.toLocaleString('ru-RU')+' '+t.unit+'</div></div>').join('')+'</details>':'')+'</section>'}).join('')+'</div><section class="panel"><h3>Импорт из «Команд»</h3><p class="muted">Вставьте текст, скопированный командой, или выберите сохранённый TXT-файл. Повторный импорт за ту же дату обновляет значение.</p><label style="margin:10px 0">Данные<textarea id="healthInput" rows="5" placeholder="health-v1&#10;resting_hr|ГГГГ-ММ-ДД|число" style="width:100%;font-size:16px;padding:12px;resize:vertical"></textarea></label>'+btn('Импортировать',"importHealth($('#healthInput').value)",'primary wide')+'<div style="margin-top:8px">'+btn('Выбрать TXT-файл',"$('#healthFile').click()",'wide')+'</div><input hidden type="file" id="healthFile" accept=".txt,text/plain" onchange="importHealthFile(this.files[0])"><p class="muted" style="margin-top:10px">Сохраняются в этом браузере. Для переноса используйте резервную копию JSON из раздела «План».</p></section>';
+ return '<h2>Здоровье</h2><p class="muted">Показатели из Apple Health. Данные не передаются на сервер.</p>'+pulsePanel()+'<div class="grid metric-grid">'+Object.entries(healthTypes).map(([k,t])=>{const a=rows.filter(r=>r.type===k).sort((a,b)=>a.date.localeCompare(b.date)),last=a.at(-1);return '<section class="panel"><small>'+t.name+'</small><div class="stat metric-'+t.color+'">'+(last?last.value.toLocaleString('ru-RU',{maximumFractionDigits:2}):'—')+'</div><small>'+t.unit+(last?' · '+fmt(last.date):'')+'</small>'+(a.length?'<details><summary>История · '+a.length+'</summary>'+a.slice().reverse().map(r=>'<div class="item"><small>'+fmt(r.date)+'</small><div>'+r.value.toLocaleString('ru-RU')+' '+t.unit+'</div></div>').join('')+'</details>':'')+'</section>'}).join('')+'</div><section class="panel"><h3>Импорт из «Команд»</h3><p class="muted">Вставьте текст, скопированный командой, или выберите сохранённый TXT-файл. Повторный импорт за ту же дату обновляет значение.</p><label style="margin:10px 0">Данные<textarea id="healthInput" rows="5" placeholder="health-v1&#10;resting_hr|ГГГГ-ММ-ДД|число" style="width:100%;font-size:16px;padding:12px;resize:vertical"></textarea></label>'+btn('Импортировать',"importHealth($('#healthInput').value)",'primary wide')+'<div style="margin-top:8px">'+btn('Выбрать TXT-файл',"$('#healthFile').click()",'wide')+'</div><input hidden type="file" id="healthFile" accept=".txt,text/plain" onchange="importHealthFile(this.files[0])"><p class="muted" style="margin-top:10px">Сохраняются в этом браузере. Для переноса используйте резервную копию JSON из раздела «План».</p></section>';
 }
 
 function home(){let n=next(), recent=state.history.slice().sort((a,b)=>b.date.localeCompare(a.date))[0];return `<section class="panel hero"><div class="hero-top"><div><div class="eyebrow">СЛЕДУЮЩАЯ ТРЕНИРОВКА</div><h2>${n?names[n.type]:'Нет запланированных'}</h2><p>${n?fmt(n.date)+' · '+state.settings.time+' · '+(n.date===today()?'сегодня':n.date===add(today(),1)?'завтра':'по графику'):''}</p></div><div class="hero-mark">${uiIcon('train')}</div></div>${n?btn('Начать тренировку',`start('${n.date}','${n.type}')`,'primary'):' '}</section>${state.draft?`<div class="notice">Есть незавершённая тренировка. ${btn('Продолжить',"go('train')")}</div>`:''}${weeklyActivity()}${metricCards()}${healthSummary()}${!state.history.length?`<section class="panel"><h3>История пока пустая</h3><p class="muted">Загрузить предыдущие тренировки из персонального кода или файла.</p><div style="margin-top:10px">${btn('Импорт истории',"go('calendar')",'primary wide')}</div></section>`:''}${card('Последняя тренировка',recent?`<div class="row spread item"><b>${fmt(recent.date)}</b><span class="tag">${names[recent.type]||'Свободная'}</span></div>${recent.exercises.map(e=>`<div class="item"><b>${E[e.id][0]}</b><div class="muted">${esc(setText(e))}</div></div>`).join('')}`:'Нет записей')}${btn('Записать внеплановую тренировку',"start(today(),'X')",'wide')}`}
@@ -185,7 +239,7 @@ function download(name,data,type){let url=URL.createObjectURL(new Blob([data],{t
 function buildICS(items,time){let lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Training Log//RU','CALSCALE:GREGORIAN','METHOD:PUBLISH'];let stamp=new Date().toISOString().replace(/[-:]|\.\d{3}/g,'');for(let s of items){let start=new Date(s.date+'T'+time+':00'),end=new Date(start.getTime()+75*60000),dt=d=>localDate(d).replaceAll('-','')+'T'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0')+'00';lines.push('BEGIN:VEVENT','UID:training-'+s.date+'@training-log.local','DTSTAMP:'+stamp,'DTSTART:'+dt(start),'DTEND:'+dt(end),'SUMMARY:Тренировка '+s.type+' — '+names[s.type],'DESCRIPTION:Плановая силовая тренировка.','BEGIN:VALARM','TRIGGER:-PT24H','ACTION:DISPLAY','DESCRIPTION:Завтра тренировка','END:VALARM','END:VEVENT')}lines.push('END:VCALENDAR');return lines.join('\r\n')+'\r\n'}function exportICS(){download('training-reminders.ics',buildICS(schedule(today(),84).filter(s=>!complete(s.date)),state.settings.time),'text/calendar;charset=utf-8')}
 function backup(){download('training-backup.json',JSON.stringify(state,null,2),'application/json')}async function restore(f){if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.history)||!x.history.every(h=>typeof h.id==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(h.date)&&Array.isArray(h.exercises)&&h.exercises.every(e=>E[e.id]&&Array.isArray(e.sets)))||!x.settings||!Array.isArray(x.settings.days)||!x.settings.days.length||!/^\d{4}-\d{2}-\d{2}$/.test(x.settings.start)||!/^\d{2}:\d{2}$/.test(x.settings.time))throw Error();if(confirm('Заменить текущие данные резервной копией?')){state=x;state.overrides??={};save();go('home')}}catch{alert('Файл не соответствует формату резервной копии.')}}
 function library(){return `<h2>Упражнения · ${Object.keys(E).length}</h2><input class="wide" placeholder="Поиск по названию или мышцам" value="${esc(query)}" oninput="query=this.value;$('#catalog').innerHTML=libraryItems()"><div id="catalog">${libraryItems()}</div><small>Фотографии: Free Exercise DB (Unlicense). Отдельные фото показывают ближайший аналог, а не идентичную модель тренажёра. При отсутствии сети ссылки могут не открыться.</small>`}function libraryItems(){return Object.entries(E).filter(([id,e])=>e.slice(0,2).join(' ').toLowerCase().includes(query.toLowerCase())).map(([id,e])=>`<div class="panel"><div class="row spread"><h3>${e[0]}</h3><span class="tag">${e[1]}</span></div>${photo(id)}</div>`).join('')}
-function render(){let views={home,train,history:journalView,progress,calendar,library,health:healthView};$('#clock').textContent=fmt(today());$('#app').innerHTML=views[tab]();$('#nav').innerHTML=[['home','⌂','Главная','Главная'],['train','＋','Тренировка','Зал'],['history','≡','Журнал','Журнал'],['progress','↗','Прогресс','Рост'],['calendar','▦','План','План'],['library','◫','Упражнения','Упр.']].map(([t,i,n,short])=>`<button class="${t===tab?'active':''}" aria-label="${n}" aria-current="${t===tab?'page':'false'}" onclick="go('${t}')"><span class="nav-icon" aria-hidden="true">${uiIcon(t)}</span><span class="nav-label nav-full">${n}</span><span class="nav-label nav-short">${short}</span></button>`).join('');tick()}
+function render(){let views={home,train,history:journalView,progress,calendar,library,health:healthView};$('#clock').textContent=fmt(today());$('#app').innerHTML=views[tab]();if(tab==='health')loadPulsePreview();$('#nav').innerHTML=[['home','⌂','Главная','Главная'],['train','＋','Тренировка','Зал'],['history','≡','Журнал','Журнал'],['progress','↗','Прогресс','Рост'],['calendar','▦','План','План'],['library','◫','Упражнения','Упр.']].map(([t,i,n,short])=>`<button class="${t===tab?'active':''}" aria-label="${n}" aria-current="${t===tab?'page':'false'}" onclick="go('${t}')"><span class="nav-icon" aria-hidden="true">${uiIcon(t)}</span><span class="nav-label nav-full">${n}</span><span class="nav-label nav-short">${short}</span></button>`).join('');tick()}
 function importPrivateJournal(input){
  const fromHash=typeof input!=='string';
  if(fromHash&&!location.hash.startsWith('#journal='))return;
