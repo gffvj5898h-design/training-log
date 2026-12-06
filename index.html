@@ -208,18 +208,19 @@ function decodePulseExport(text){
  if(clean.startsWith('pulse-v1'))return decodePulse(clean);
  const lines=clean.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
  if(lines.shift()!=='pulse-arrays-v1')throw Error('Неверный формат файла. Первая строка: pulse-arrays-v1 или pulse-v1.');
- const mark=lines.indexOf('VALUES');
- if(mark<1||lines.length-mark-1!==mark)throw Error('Количество дат и значений не совпадает. Проверьте разделитель VALUES и выбор исходных данных в обоих действиях.');
+ const mark=lines.findIndex(line=>line.toUpperCase()==='VALUES');
+ if(mark<1)throw Error('Не найден разделитель Values.');if(lines.length-mark-1!==mark)throw Error('Количество не совпадает: дат — '+mark+', значений — '+(lines.length-mark-1)+'. Проверьте исходные данные обоих действий.');
  return decodePulse('pulse-v1\n'+lines.slice(0,mark).map((d,i)=>d+'|'+lines[mark+1+i]).join('\n'));
 }
 
-async function importPulseFile(file){
- if(!file||pulseBusy)return;pulseBusy=true;const el=$('#pulseStatus');if(el)el.textContent='Импорт измерений…';
+async function importPulseFile(file){if(!file)return;try{if(file.size>30000000)throw Error('Разделите историю на файлы до 30 МБ.');await importPulseText(await file.text())}catch(e){const el=$('#pulseStatus');if(el)el.textContent='Ошибка: '+e.message;else alert(e.message)}}
+async function importPulseText(text){
+ if(!text||pulseBusy)return;pulseBusy=true;const el=$('#pulseStatus');if(el)el.textContent='Импорт измерений…';
  try{
- if(file.size>30000000)throw Error('Разделите историю на файлы до 30 МБ.');
- const rows=decodePulseExport(await file.text()),db=await pulseDB();
+ if(text.length>30000000)throw Error('Разделите историю на части до 30 МБ.');
+ const rows=decodePulseExport(text),db=await pulseDB();
  await new Promise((resolve,reject)=>{const tx=db.transaction('samples','readwrite'),store=tx.objectStore('samples');for(const r of rows)store.put(r);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Не удалось сохранить данные'))});
- await loadPulsePreview();if(el)el.textContent='Обработано уникальных измерений из файла: '+rows.length.toLocaleString('ru-RU')+'. Повторный импорт не создаёт дубликатов.';
+ await loadPulsePreview();if(el)el.textContent='Обработано уникальных измерений: '+rows.length.toLocaleString('ru-RU')+'. Повторный импорт не создаёт дубликатов.';
  }catch(e){if(el)el.textContent='Ошибка: '+e.message;else alert(e.message)}finally{pulseBusy=false}
 }
 async function exportPulse(){
@@ -301,7 +302,7 @@ async function importAppleExport(file){
  }catch(e){status('Ошибка: '+e.message+(count?' Ранее обработанные пакеты могли сохраниться; повторный импорт безопасен.':''))}finally{pulseBusy=false}
 }
 
-function pulsePanel(){return '<section class="panel"><div class="row spread"><h3>Пульс · все измерения</h3><span class="tag">Apple Health</span></div><div id="pulseHistory">'+pulseHistoryHTML()+'</div><div style="margin-top:12px">'+btn('Импорт архива Apple Health (ZIP / XML)',"$('#appleHealthFile').click()",'primary wide')+'</div><input hidden type="file" id="appleHealthFile" accept=".zip,.xml,application/zip,text/xml,application/xml" onchange="importAppleExport(this.files[0])"><p class="muted">Здоровье → профиль → Экспорт всех данных о здоровье → сохранить в Файлы. Из архива извлекаются только измерения обычного пульса.</p><div style="margin-top:8px">'+btn('Импорт пульса из «Команд» (TXT)',"$('#pulseFile').click()",'wide')+'</div><input hidden type="file" id="pulseFile" accept=".txt,text/plain" onchange="importPulseFile(this.files[0])"><p id="pulseStatus" class="muted" role="status"></p><div style="margin-top:8px">'+btn('Экспорт истории пульса','exportPulse()','wide')+'</div><small>Измерения хранятся отдельно, в IndexedDB. Для резервной копии пульса используйте этот экспорт, а не JSON журнала.</small></section>'}
+function pulsePanel(){return '<section class="panel"><div class="row spread"><h3>Пульс · все измерения</h3><span class="tag">Apple Health</span></div><div id="pulseHistory">'+pulseHistoryHTML()+'</div><div style="margin-top:12px">'+btn('Импорт архива Apple Health (ZIP / XML)',"$('#appleHealthFile').click()",'primary wide')+'</div><input hidden type="file" id="appleHealthFile" accept=".zip,.xml,application/zip,text/xml,application/xml" onchange="importAppleExport(this.files[0])"><p class="muted">Здоровье → профиль → Экспорт всех данных о здоровье → сохранить в Файлы. Из архива извлекаются только измерения обычного пульса.</p><div style="margin-top:8px">'+btn('Импорт пульса из «Команд» (TXT)',"$('#pulseFile').click()",'wide')+'</div><input hidden type="file" id="pulseFile" accept=".txt,text/plain" onchange="importPulseFile(this.files[0])"><label style="margin:12px 0">Или вставьте текст из «Команд»<textarea id="pulseText" rows="4" placeholder="pulse-arrays-v1" style="width:100%;font-size:16px;padding:12px;resize:vertical"></textarea></label>'+btn('Импортировать текст пульса',"importPulseText($(\'#pulseText\').value)",'primary wide')+'<p id="pulseStatus" class="muted" role="status"></p><div style="margin-top:8px">'+btn('Экспорт истории пульса','exportPulse()','wide')+'</div><small>Измерения хранятся отдельно, в IndexedDB. Для резервной копии пульса используйте этот экспорт, а не JSON журнала.</small></section>'}
 
 function healthView(){
  const rows=healthRows();
