@@ -56,7 +56,7 @@ function importPrivateJournal(){
   });
   const newItems=incoming.filter(h=>!state.history.some(x=>x.id===h.id||x.date===h.date&&x.type===h.type));
   state.history.push(...newItems);save();tab='history';
-  if(!saveError){window.history.replaceState(null,'',location.pathname+location.search);alert('Добавлено тренировок: '+newItems.length+'. Всего в журнале: '+state.history.length+'.');}
+  if(!saveError){alert('Добавлено тренировок: '+newItems.length+'. Всего в журнале: '+state.history.length+'.');location.replace(location.pathname+location.search);}
  }catch(e){alert('Не удалось импортировать журнал. Используй файл JSON в разделе «План».');}
 }
 
