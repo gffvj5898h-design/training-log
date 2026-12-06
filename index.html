@@ -216,7 +216,81 @@ async function exportPulse(){
  if(!rows.length){alert('Нет измерений');return}download('pulse-history.txt','pulse-v1\n'+rows.map(r=>new Date(r.time).toISOString()+'|'+r.value).join('\n'),'text/plain;charset=utf-8');
  }catch(e){alert('Не удалось экспортировать пульс: '+e.message)}
 }
-function pulsePanel(){return '<section class="panel"><div class="row spread"><h3>Пульс · все измерения</h3><span class="tag">Apple Health</span></div><div id="pulseHistory">'+pulseHistoryHTML()+'</div><div style="margin-top:12px">'+btn('Импорт TXT с пульсом',"$('#pulseFile').click()",'primary wide')+'</div><input hidden type="file" id="pulseFile" accept=".txt,text/plain" onchange="importPulseFile(this.files[0])"><p id="pulseStatus" class="muted" role="status"></p><div style="margin-top:8px">'+btn('Экспорт истории пульса','exportPulse()','wide')+'</div><small>Измерения хранятся отдельно, в IndexedDB. Для резервной копии пульса используйте этот экспорт, а не JSON журнала.</small></section>'}
+
+function parseApplePulseRecord(tag){
+ const attrs={};for(const m of tag.matchAll(/([A-Za-z][\w]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/g))attrs[m[1]]=m[2]??m[3];
+ if(attrs.type!=='HKQuantityTypeIdentifierHeartRate')return null;
+ const stamp=(attrs.startDate||'').replace(/^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2}(?:\.\d+)?) ([+-]\d{2})(\d{2})$/,'$1T$2$3:$4');
+ const time=Date.parse(stamp),value=Number(attrs.value);
+ if(!Number.isFinite(time)||!Number.isFinite(value)||value<=0||value>350||!['count/min','bpm'].includes(attrs.unit))return null;
+ const id=new Date(time).toISOString()+'|'+value;
+ return {id,time,value};
+}
+async function appleExportStream(file){
+ const prefix=new Uint8Array(await file.slice(0,4).arrayBuffer());
+ if(prefix[0]!==80||prefix[1]!==75)return file.stream();
+ const tailStart=Math.max(0,file.size-65557),tail=new DataView(await file.slice(tailStart).arrayBuffer());
+ let e=-1;for(let i=tail.byteLength-22;i>=0;i--)if(tail.getUint32(i,true)===0x06054b50&&i+22+tail.getUint16(i+20,true)===tail.byteLength){e=i;break;}
+ if(e<0)throw Error('ZIP повреждён или не поддерживается.');
+ const size=tail.getUint32(e+12,true),offset=tail.getUint32(e+16,true);
+ if(tail.getUint16(e+4,true)!==0||tail.getUint16(e+6,true)!==0||size===0xffffffff||offset===0xffffffff||size>64*1024*1024||offset+size>file.size)throw Error('Этот ZIP нужно распаковать в «Файлах» и выбрать export.xml.');
+ const cd=new DataView(await file.slice(offset,offset+size).arrayBuffer());let entry=null;
+ for(let p=0;p+46<=cd.byteLength;){
+  if(cd.getUint32(p,true)!==0x02014b50)throw Error('Некорректный каталог ZIP.');
+  const n=cd.getUint16(p+28,true),x=cd.getUint16(p+30,true),c=cd.getUint16(p+32,true);
+  if(p+46+n+x+c>cd.byteLength)throw Error('Некорректный каталог ZIP.');
+  const name=new TextDecoder().decode(new Uint8Array(cd.buffer,p+46,n));
+  if(/(?:^|\/)export\.xml$/i.test(name)){entry={method:cd.getUint16(p+10,true),flags:cd.getUint16(p+8,true),length:cd.getUint32(p+20,true),local:cd.getUint32(p+42,true)};break}
+  p+=46+n+x+c;
+ }
+ if(!entry)throw Error('В архиве отсутствует export.xml.');
+ if(entry.flags&1||entry.local===0xffffffff||entry.length===0xffffffff)throw Error('Распакуйте архив в «Файлах» и выберите export.xml.');
+ const h=new DataView(await file.slice(entry.local,entry.local+30).arrayBuffer());
+ if(h.byteLength!==30||h.getUint32(0,true)!==0x04034b50)throw Error('Неверный заголовок ZIP.');
+ const start=entry.local+30+h.getUint16(26,true)+h.getUint16(28,true);
+ if(start+entry.length>file.size)throw Error('ZIP повреждён.');
+ const stream=file.slice(start,start+entry.length).stream();
+ if(entry.method===0)return stream;
+ if(entry.method===8){try{return stream.pipeThrough(new DecompressionStream('deflate-raw'))}catch{throw Error('Распакуйте ZIP в «Файлах» и выберите export.xml.')}}
+ throw Error('Неподдерживаемое сжатие. Выберите распакованный export.xml.');
+}
+async function pulseBatch(db,rows){
+ if(!rows.length)return;
+ await new Promise((resolve,reject)=>{const tx=db.transaction('samples','readwrite'),store=tx.objectStore('samples');for(const r of rows)store.put(r);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Не удалось сохранить измерения.'))});
+}
+async function importAppleExport(file){
+ if(!file||pulseBusy)return;pulseBusy=true;let count=0,foundRoot=false,skipped=0;
+ const status=t=>{const el=$('#pulseStatus');if(el)el.textContent=t};
+ status('Чтение архива Apple Health…');
+ try{
+  const stream=await appleExportStream(file),reader=stream.getReader(),decoder=new TextDecoder(),db=await pulseDB();let buffer='',batch=[];
+  try{
+   for(;;){
+    const {value,done}=await reader.read();buffer+=done?decoder.decode():decoder.decode(value,{stream:true});
+    if(!foundRoot){if(/<HealthData(?:\s|>)/.test(buffer))foundRoot=true;else if(buffer.length>2e6||done)throw Error('Не найден корневой элемент HealthData. Выберите оригинальный export.xml.');}
+    if(foundRoot){
+     let pos=0;
+     for(;;){
+      const a=buffer.indexOf('<Record ',pos);
+      if(a<0){buffer=buffer.slice(Math.max(pos,buffer.length-16));break}
+      const b=buffer.indexOf('>',a);
+      if(b<0){buffer=buffer.slice(a);if(buffer.length>1024*1024)throw Error('Слишком длинная XML-запись.');break}
+      const tag=buffer.slice(a,b+1),row=parseApplePulseRecord(tag);
+      if(row){batch.push(row);count++}else if(/type\s*=\s*["']HKQuantityTypeIdentifierHeartRate["']/.test(tag))skipped++;
+      pos=b+1;
+      if(batch.length>=1500){await pulseBatch(db,batch);batch=[];status('Обработано измерений: '+count.toLocaleString('ru-RU'));await new Promise(r=>setTimeout(r,0))}
+     }
+    }
+    if(done)break;
+   }
+   await pulseBatch(db,batch);
+  }finally{reader.releaseLock()}
+  await loadPulsePreview();
+  status(count?'Готово. Обработано измерений пульса: '+count.toLocaleString('ru-RU')+'. Всего уникальных в журнале: '+(pulsePreview?.count??'—')+(skipped?'. Пропущено некорректных записей: '+skipped:'.'):'В архиве не найдены подходящие измерения пульса.');
+ }catch(e){status('Ошибка: '+e.message+(count?' Ранее обработанные пакеты могли сохраниться; повторный импорт безопасен.':''))}finally{pulseBusy=false}
+}
+
+function pulsePanel(){return '<section class="panel"><div class="row spread"><h3>Пульс · все измерения</h3><span class="tag">Apple Health</span></div><div id="pulseHistory">'+pulseHistoryHTML()+'</div><div style="margin-top:12px">'+btn('Импорт архива Apple Health (ZIP / XML)',"$('#appleHealthFile').click()",'primary wide')+'</div><input hidden type="file" id="appleHealthFile" accept=".zip,.xml,application/zip,text/xml,application/xml" onchange="importAppleExport(this.files[0])"><p class="muted">Здоровье → профиль → Экспорт всех данных о здоровье → сохранить в Файлы. Из архива извлекаются только измерения обычного пульса.</p><div style="margin-top:8px">'+btn('Импорт TXT с пульсом',"$('#pulseFile').click()",'wide')+'</div><input hidden type="file" id="pulseFile" accept=".txt,text/plain" onchange="importPulseFile(this.files[0])"><p id="pulseStatus" class="muted" role="status"></p><div style="margin-top:8px">'+btn('Экспорт истории пульса','exportPulse()','wide')+'</div><small>Измерения хранятся отдельно, в IndexedDB. Для резервной копии пульса используйте этот экспорт, а не JSON журнала.</small></section>'}
 
 function healthView(){
  const rows=healthRows();
