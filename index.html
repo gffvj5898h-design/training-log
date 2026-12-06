@@ -32,5 +32,33 @@ function buildICS(items,time){let lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID
 function backup(){download('training-backup.json',JSON.stringify(state,null,2),'application/json')}async function restore(f){if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.history)||!x.history.every(h=>typeof h.id==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(h.date)&&Array.isArray(h.exercises)&&h.exercises.every(e=>E[e.id]&&Array.isArray(e.sets)))||!x.settings||!Array.isArray(x.settings.days)||!x.settings.days.length||!/^\d{4}-\d{2}-\d{2}$/.test(x.settings.start)||!/^\d{2}:\d{2}$/.test(x.settings.time))throw Error();if(confirm('Заменить текущие данные резервной копией?')){state=x;state.overrides??={};save();go('home')}}catch{alert('Файл не соответствует формату резервной копии.')}}
 function library(){return `<h2>Упражнения · ${Object.keys(E).length}</h2><input class="wide" placeholder="Поиск по названию или мышцам" value="${esc(query)}" oninput="query=this.value;$('#catalog').innerHTML=libraryItems()"><div id="catalog">${libraryItems()}</div><small>Фотографии: Free Exercise DB (Unlicense). Отдельные фото показывают ближайший аналог, а не идентичную модель тренажёра. При отсутствии сети ссылки могут не открыться.</small>`}function libraryItems(){return Object.entries(E).filter(([id,e])=>e.slice(0,2).join(' ').toLowerCase().includes(query.toLowerCase())).map(([id,e])=>`<div class="panel"><div class="row spread"><h3>${e[0]}</h3><span class="tag">${e[1]}</span></div>${photo(id)}</div>`).join('')}
 function render(){let views={home,train,history,progress,calendar,library};$('#clock').textContent=fmt(today());$('#app').innerHTML=views[tab]();$('#nav').innerHTML=[['home','⌂','Главная'],['train','＋','Тренировка'],['history','≡','Журнал'],['progress','↗','Прогресс'],['calendar','▦','План'],['library','◫','Упражнения']].map(([t,i,n])=>`<button class="${t===tab?'active':''}" onclick="go('${t}')"><span>${i}</span>${n}</button>`).join('');tick()}
-save();render();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+function importPrivateJournal(){
+ if(!location.hash.startsWith('#journal='))return;
+ let raw=location.hash.slice(9);
+ try{
+  raw=decodeURIComponent(raw);
+  if(raw.length>30000)throw Error('size');
+  const incoming=raw.split(';').map((line,i)=>{
+   const [head,...items]=line.split('~');
+   const [date,type,note='']=head.split('|');
+   if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!['A','B','C'].includes(type)||!items.length)throw Error('session');
+   return {id:'old'+i,date,type,note,exercises:items.map(item=>{
+    const [id,body,comment='']=item.split(':');
+    if(!Object.prototype.hasOwnProperty.call(E,id)||!body)throw Error('exercise');
+    const sets=body.split('/').flatMap(part=>{
+     const [vals,count='1']=part.split('*'), n=Number(count);
+     const fields=vals.split(',');if(fields.length<2||fields.length>3||!Number.isInteger(n)||n<1||n>50)throw Error('set');
+     const [w,r,incline=null]=fields.map(v=>v===''?null:Number(v));if([w,r,incline].some(v=>v!==null&&(!Number.isFinite(v)||v<0)))throw Error('value');
+     return Array.from({length:n},()=>({w,r,incline}));
+    });
+    return {id,sets,note:comment};
+   })};
+  });
+  const newItems=incoming.filter(h=>!state.history.some(x=>x.id===h.id||x.date===h.date&&x.type===h.type));
+  state.history.push(...newItems);save();tab='history';
+  if(!saveError){window.history.replaceState(null,'',location.pathname+location.search);alert('Добавлено тренировок: '+newItems.length+'. Всего в журнале: '+state.history.length+'.');}
+ }catch(e){alert('Не удалось импортировать журнал. Используй файл JSON в разделе «План».');}
+}
+
+importPrivateJournal();save();render();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
