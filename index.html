@@ -369,8 +369,8 @@ function importPrivateJournal(input){
    const [head,...items]=line.split('~');
    const [date,type,note='']=head.split('|');
    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||!['A','B','C'].includes(type)||!items.length)throw Error('session');
-   return {id:'old'+i,date,type,note,exercises:items.map(item=>{
-    const [id,body,comment='']=item.split(':');
+   return {id:'old'+i,date,type,note:note==='@backup'?'Импорт из исходного журнала. Незаписанные значения оставлены пустыми.':note,exercises:items.map(item=>{
+    const [id,body,...comments]=item.split(':');const comment=comments.join(':');
     if(!Object.prototype.hasOwnProperty.call(E,id)||!body)throw Error('exercise');
     const sets=body.split('/').flatMap(part=>{
      const [vals,count='1']=part.split('*'), n=Number(count);
