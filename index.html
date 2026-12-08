@@ -312,7 +312,28 @@ async function importAppleExport(file){
  }catch(e){status('Ошибка: '+e.message+(count?' Ранее обработанные пакеты могли сохраниться; повторный импорт безопасен.':''))}finally{pulseBusy=false}
 }
 
-function pulsePanel(){return '<section class="panel"><div class="row spread"><h3>Пульс · все измерения</h3><span class="tag">Apple Health</span></div><div id="pulseHistory">'+pulseHistoryHTML()+'</div><div style="margin-top:12px">'+btn('Импорт архива Apple Health (ZIP / XML)',"$('#appleHealthFile').click()",'primary wide')+'</div><input hidden type="file" id="appleHealthFile" accept=".zip,.xml,application/zip,text/xml,application/xml" onchange="importAppleExport(this.files[0])"><p class="muted">Здоровье → профиль → Экспорт всех данных о здоровье → сохранить в Файлы. Из архива извлекаются только измерения обычного пульса.</p><div style="margin-top:8px">'+btn('Импорт пульса из «Команд» (TXT)',"$('#pulseFile').click()",'wide')+'</div><input hidden type="file" id="pulseFile" accept=".txt,text/plain" onchange="importPulseFile(this.files[0])"><div style="margin-top:12px">'+btn('Загрузить из буфера обмена','importPulseClipboard()','primary wide')+'</div><label style="margin:12px 0">Или вставьте текст из «Команд»<textarea id="pulseText" rows="4" placeholder="pulse-arrays-v1" style="width:100%;font-size:16px;padding:12px;resize:vertical"></textarea></label>'+btn('Импортировать текст пульса',"importPulseText($(\'#pulseText\').value)",'primary wide')+'<p id="pulseStatus" class="muted" role="status"></p><div style="margin-top:8px">'+btn('Экспорт истории пульса','exportPulse()','wide')+'</div><small>Измерения хранятся отдельно, в IndexedDB. Для резервной копии пульса используйте этот экспорт, а не JSON журнала.</small></section>'}
+
+async function bootstrapPublishedPulse(){
+ const key='training-pulse-bootstrap-2026-12-07-part1';
+ try{
+  if(localStorage.getItem(key)==='complete')return;
+  const response=await fetch('./pulse-import-2026-12-07-part1.b64',{cache:'no-store'});
+  if(!response.ok)throw Error('Файл истории недоступен');
+  const encoded=(await response.text()).trim();
+  let checksum=2166136261;for(const c of encoded)checksum=Math.imul(checksum^c.charCodeAt(0),16777619)>>>0;
+  if(encoded.length!==7284||checksum!==0x8de517c1)throw Error('Нарушена целостность файла');
+  const compressed=Uint8Array.from(atob(encoded),c=>c.charCodeAt(0));
+  const raw=await new Response(new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  const rows=decodePulseExport(raw);
+  if(rows.length!==907)throw Error('Неверное количество измерений');
+  await pulseBatch(await pulseDB(),rows);
+  localStorage.setItem(key,'complete');
+  await loadPulsePreview();
+  const el=$('#pulseStatus');if(el)el.textContent='Загружена опубликованная часть истории: 907 измерений за 3–7 декабря 2026 года.';
+ }catch(e){const el=$('#pulseStatus');if(el)el.textContent='Не удалось автоматически загрузить опубликованную историю: '+e.message+'. Можно повторить загрузку.';console.warn('Pulse bootstrap:',e.message)}
+}
+
+function pulsePanel(){return '<section class="panel"><div class="row spread"><h3>Пульс · все измерения</h3><span class="tag">Apple Health</span></div><div id="pulseHistory">'+pulseHistoryHTML()+'</div><div style="margin-top:12px">'+btn('Импорт архива Apple Health (ZIP / XML)',"$('#appleHealthFile').click()",'primary wide')+'</div><input hidden type="file" id="appleHealthFile" accept=".zip,.xml,application/zip,text/xml,application/xml" onchange="importAppleExport(this.files[0])"><p class="muted">Здоровье → профиль → Экспорт всех данных о здоровье → сохранить в Файлы. Из архива извлекаются только измерения обычного пульса.</p><div style="margin-top:8px">'+btn('Импорт пульса из «Команд» (TXT)',"$('#pulseFile').click()",'wide')+'</div><input hidden type="file" id="pulseFile" accept=".txt,text/plain" onchange="importPulseFile(this.files[0])"><div style="margin-top:12px">'+btn('Загрузить из буфера обмена','importPulseClipboard()','primary wide')+'</div><label style="margin:12px 0">Или вставьте текст из «Команд»<textarea id="pulseText" rows="4" placeholder="pulse-arrays-v1" style="width:100%;font-size:16px;padding:12px;resize:vertical"></textarea></label>'+btn('Импортировать текст пульса',"importPulseText($(\'#pulseText\').value)",'primary wide')+'<p id="pulseStatus" class="muted" role="status"></p><div style="margin-top:8px">'+btn('Загрузить опубликованную историю (907 измерений)','bootstrapPublishedPulse()','wide')+'</div><small>Опубликованная часть: 3–7 декабря 2026 года. Это не вся исходная выгрузка.</small><div style="margin-top:8px">'+btn('Экспорт истории пульса','exportPulse()','wide')+'</div><small>Измерения хранятся отдельно, в IndexedDB. Для резервной копии пульса используйте этот экспорт, а не JSON журнала.</small></section>'}
 
 function healthView(){
  const rows=healthRows();
@@ -366,5 +387,5 @@ function importPrivateJournal(input){
  }catch(e){alert('Не удалось импортировать журнал. Используй файл JSON в разделе «План».');}
 }
 
-window.addEventListener('hashchange',()=>importPrivateJournal());importPrivateJournal();if(new URLSearchParams(location.search).get('import')==='pulse')tab='health';save();render();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+window.addEventListener('hashchange',()=>importPrivateJournal());importPrivateJournal();if(new URLSearchParams(location.search).get('import')==='pulse')tab='health';save();render();bootstrapPublishedPulse();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
