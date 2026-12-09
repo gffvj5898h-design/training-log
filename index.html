@@ -238,7 +238,7 @@ async function restoreCloudProfile(){
   await persistProfileNow(p);
   setProfileMeta({...profileMeta(p.id),remoteSha:r.sha});
   profileStatus('Облачная копия восстановлена. Локальная история пульса объединена.');
- }catch(e){profileStatus('Ошибка: '+e.message)}finally{profileBusy=false;render()}
+ }catch(e){profileStatus('Ошибка: '+e.message)}finally{profileBusy=false;render();maybeImportShortcutPacket()}
 }
 async function persistProfileNow(p){await profileSaveTail;const env=await sealProfile(p,{name:p.name,state:clone(state)});localStorage.setItem(profilePrefix+p.id,JSON.stringify(env));saveError=false}
 function resetPulseScope(){pulseDBPromise=null;pulsePreview=null}
@@ -262,7 +262,7 @@ async function createTrainingProfile(){
   if(token){profileToken=token;try{await syncProfileCloud()}catch{}}
   else profileStatus('Профиль создан локально. Папка GitHub появится после подключения записи.');
   tab='profiles';enterProfileJournal();
- }catch(e){profileStatus('Ошибка создания: '+e.message)}finally{profileBusy=false;render()}
+ }catch(e){profileStatus('Ошибка создания: '+e.message)}finally{profileBusy=false;render();maybeImportShortcutPacket()}
 }
 async function loginTrainingProfile(){
  if(profileBusy||pulseBusy||profileCloudBusy||activeProfile)return;
@@ -273,7 +273,7 @@ async function loginTrainingProfile(){
   const raw=localStorage.getItem(profilePrefix+id);if(!raw)throw Error('Локальная копия профиля не найдена.');
   const {p,data}=await unlockEnvelope(id,password,JSON.parse(raw));
   applyUnlockedProfile(p,data);enterProfileJournal();
- }catch(e){profileStatus(e.message)}finally{profileBusy=false;render()}
+ }catch(e){profileStatus(e.message)}finally{profileBusy=false;render();maybeImportShortcutPacket()}
 }
 async function loginCloudProfile(){
  if(profileBusy||pulseBusy||profileCloudBusy||activeProfile)return;
@@ -286,7 +286,7 @@ async function loginCloudProfile(){
   const {p,data}=await unlockEnvelope(id,password,r.envelope);
   const local=await sealProfile(p,{name:p.name,state:data.state});localStorage.setItem(profilePrefix+p.id,JSON.stringify(local));setProfileMeta({id:p.id,name:p.name,remoteSha:r.sha});
   applyUnlockedProfile(p,data);if(Array.isArray(data.pulse))await importVaultPulse(data.pulse);enterProfileJournal();
- }catch(e){profileStatus(e.message)}finally{profileBusy=false;render()}
+ }catch(e){profileStatus(e.message)}finally{profileBusy=false;render();maybeImportShortcutPacket()}
 }
 async function lockTrainingProfile(){
  if(!activeProfile||profileBusy||pulseBusy||profileCloudBusy){profileStatus('Дождитесь завершения импорта или сохранения данных.');return}
@@ -296,7 +296,7 @@ async function lockTrainingProfile(){
   await persistProfileNow(activeProfile);
   if(profileToken){try{await syncProfileCloud()}catch(e){if(!confirm('Облачная запись не завершена. Выйти, сохранив данные только на устройстве?'))return}}
   clearTimeout(profileTimer);profileToken='';activeProfile=null;profilesLocked=true;state=emptyProfileState();resetPulseScope();shortcutStatusText='';query='';timerEnd=0;tab='profiles';profileCloudStatus='Профиль закрыт.';
- }catch(e){profileStatus('Выход отменён: '+e.message)}finally{profileBusy=false;render()}
+ }catch(e){profileStatus('Выход отменён: '+e.message)}finally{profileBusy=false;render();maybeImportShortcutPacket()}
 }
 function refreshProfileHeader(){const b=$('#profileButton');if(b)b.textContent=activeProfile?activeProfile.name:profilesLocked?'Вход':'Профили'}
 function profileScreen(){
@@ -560,6 +560,57 @@ const nativeConnectedKey=id=>'training-healthkit-enabled:'+id;
 function nativeHealthStatus(t){nativeHealthMessage=t;const el=$('#nativeHealthStatus');if(el)el.textContent=t}
 
 let shortcutStatusText='';
+
+let pendingShortcutPacket=null,shortcutImportBusy=false;
+const shortcutBase='https://gffvj5898h-design.github.io/training-log/';
+function shortcutTarget(){return activeProfile?.id||(!profilesLocked?'local':'')}
+function shortcutURLPrefix(){return shortcutBase+'#pulse='+shortcutTarget()+':'}
+function parseShortcutFragment(hash){
+ if(!hash.startsWith('#pulse='))return null;
+ if(hash.length>250000)throw Error('Ссылка слишком длинная. Используйте файл для большой истории.');
+ const raw=hash.slice(7),split=raw.indexOf(':');if(split<0)throw Error('Не указан профиль получателя.');
+ const target=raw.slice(0,split);if(target!=='local'&&!validProfileId(target))throw Error('Неверный профиль получателя.');
+ const text=decodeURIComponent(raw.slice(split+1));
+ return {target,text,rows:decodePulseExport(text)};
+}
+function captureShortcutPacket(){
+ if(!location.hash.startsWith('#pulse='))return;
+ try{pendingShortcutPacket=parseShortcutFragment(location.hash);history.replaceState(null,'',location.pathname+location.search);}
+ catch(e){setShortcutStatus('Ошибка ссылки: '+e.message);history.replaceState(null,'',location.pathname+location.search);return;}
+}
+function shortcutPacketNotice(){
+ if(!pendingShortcutPacket)return '';
+ const p=pendingShortcutPacket;
+ const matches=p.target===shortcutTarget()&&!profilesLocked;
+ return '<section class="panel stack"><h3>Получены данные из «Команд»</h3><p>Измерений в пакете: '+p.rows.length+'</p><p class="muted">'+(matches?'Получатель: '+esc(activeProfile?.name||'Локальный журнал'):'Откройте профиль, для которого сформирована ссылка. Данные не будут записаны в другой журнал.')+'</p>'+(matches?btn('Сохранить измерения','acceptShortcutPacket()','primary wide'):'')+btn('Отменить импорт','discardShortcutPacket()','wide')+'</section>';
+}
+function discardShortcutPacket(){if(shortcutImportBusy)return;pendingShortcutPacket=null;render()}
+async function acceptShortcutPacket(){
+ const p=pendingShortcutPacket;if(!p||profilesLocked||p.target!==shortcutTarget()||pulseBusy||profileBusy||profileCloudBusy||shortcutImportBusy)return;
+ shortcutImportBusy=true;pulseBusy=true;
+ try{
+  await pulseBatch(await pulseDB(),p.rows);
+  state.lastShortcutImport={at:Date.now(),count:p.rows.length};save();if(activeProfile)await profileSaveTail;
+  pendingShortcutPacket=null;tab='health';await loadPulsePreview();
+  setShortcutStatus('Импортировано '+p.rows.length+' измерений. Всего в журнале: '+(pulsePreview?.count??'—')+'.');
+ }catch(e){setShortcutStatus('Ошибка импорта: '+e.message)}
+ finally{shortcutImportBusy=false;pulseBusy=false;render()}
+}
+function maybeImportShortcutPacket(){
+ if(!pendingShortcutPacket||profilesLocked||profileBusy||pendingShortcutPacket.target!==shortcutTarget())return;
+ // Explicit consent is needed once for each profile and browser storage.
+ if(state.allowShortcutLinks===true)acceptShortcutPacket();
+ else{tab='health';render()}
+}
+function configureShortcutLinks(checked){if(profilesLocked)return;state.allowShortcutLinks=!!checked;save();if(checked)maybeImportShortcutPacket()}
+async function copyShortcutPrefix(){
+ try{await navigator.clipboard.writeText(shortcutURLPrefix());setShortcutStatus('Адрес скопирован. Вставьте его в действие «Текст» в Командах.')}
+ catch{const el=$('#shortcutPrefix');if(el){el.focus();el.select()}setShortcutStatus('Скопируйте адрес из поля вручную.')}
+}
+function shortcutLinkSetup(){
+ return '<section class="panel stack"><h3>Прямая передача пульса</h3><p class="muted">После последнего блока «Текст» в существующей команде: «Кодировать URL» (вход — результат текста); затем «Текст» с адресом ниже и переменной закодированного текста сразу после двоеточия; затем «Открыть URL» с этим результатом.</p><label>Адрес получателя<input readonly id="shortcutPrefix" value="'+esc(shortcutURLPrefix())+'" onclick="this.select()"></label>'+btn('Скопировать адрес','copyShortcutPrefix()','wide')+'<label class="row"><input type="checkbox" '+(state.allowShortcutLinks?'checked':'')+' onchange="configureShortcutLinks(this.checked)">Автоматически принимать ссылки в этом профиле</label><small>Без разрешения потребуется одно подтверждение каждого пакета. Для автоматического приёма откройте нужный профиль. Данные передаются во фрагменте адреса, не в HTTP-запросе. Safari и установленное приложение могут иметь отдельные хранилища; если открылся другой журнал, используйте импорт файла.</small></section>';
+}
+
 function shortcutName(){return typeof state.shortcutName==='string'&&state.shortcutName.trim()?state.shortcutName.trim():'Пульс'}
 function setShortcutName(name){if(profilesLocked)return;state.shortcutName=String(name).trim().slice(0,120)||'Пульс';save()}
 function openPulseShortcut(){if(profilesLocked)return;location.href='shortcuts://run-shortcut?name='+encodeURIComponent(shortcutName())}
@@ -571,7 +622,7 @@ function shortcutPanel(){
 }
 
 function nativeHealthPanel(){
- if(!nativeHealth)return shortcutPanel();
+ if(!nativeHealth)return shortcutPanel()+shortcutLinkSetup();
  if(!activeProfile)return '<section class="panel"><h3>Apple Health</h3><p>Создайте или откройте свой профиль, чтобы привязать данные именно к нему.</p>'+btn('Открыть профили',"go('profiles')",'primary wide')+'</section>';
  const enabled=localStorage.getItem(nativeConnectedKey(activeProfile.id))==='1';
  return '<section class="panel stack"><h3>Apple Health · прямой доступ</h3><p class="muted">Пульс — вся доступная история и последующие измерения. Остальные показатели — последние 90 дней. Только чтение, данные остаются на iPhone.</p>'+btn('Подключить Apple Health',"startNativeHealth('connect')",'primary wide')+(enabled?btn('Синхронизировать сейчас',"startNativeHealth('sync')",'wide')+btn('Остановить автоматическую синхронизацию','disableNativeHealth()','wide'):'')+'<small>Отключение системного доступа: «Здоровье» → профиль → приложения → «Тренировки».</small><p id="nativeHealthStatus" class="muted" role="status">'+esc(nativeHealthMessage|| (enabled?'Автообновление при входе и возвращении в приложение включено.':'Подключение ещё не запрошено.'))+'</p></section>';
@@ -640,7 +691,7 @@ function exerciseOptions(selected){return groupOrder.map(g=>'<optgroup label="'+
 function library(){const used=new Set(state.history.flatMap(h=>h.exercises.map(e=>e.id)));return '<h2>Справочник упражнений · '+Object.keys(E).length+'</h2><p class="muted">Тренажёры, свободные веса и кардио. Выбирай по основной группе мышц.</p><div class="panel stack"><input class="wide" placeholder="Поиск упражнения или мышц" aria-label="Поиск упражнения" value="'+esc(query)+'" oninput="query=this.value;$(\'#catalog\').innerHTML=libraryItems()"><div class="fields"><label>Группа мышц<select onchange="catalogGroup=this.value;$(\'#catalog\').innerHTML=libraryItems()"><option value="all">Все группы</option>'+groupOrder.map(g=>'<option '+(catalogGroup===g?'selected':'')+'>'+esc(g)+'</option>').join('')+'</select></label><label>Каталог<select onchange="catalogFilter=this.value;$(\'#catalog\').innerHTML=libraryItems()"><option value="all" '+(catalogFilter==='all'?'selected':'')+'>Все упражнения</option><option value="new" '+(catalogFilter==='new'?'selected':'')+'>Не выполнял</option><option value="used" '+(catalogFilter==='used'?'selected':'')+'>В моём журнале</option></select></label></div><small>В журнале: '+used.size+' · В справочнике: '+Object.keys(E).length+'</small></div><div id="catalog">'+libraryItems()+'</div><small>Фото: <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener">Free Exercise DB (Unlicense)</a>. На фотографиях может быть аналогичная, а не идентичная модель тренажёра.</small>'}
 function libraryItems(){const used=new Set(state.history.flatMap(h=>h.exercises.map(e=>e.id))),q=query.trim().toLowerCase();const found=Object.entries(E).filter(([id,e])=>(catalogGroup==='all'||exerciseGroup(id)===catalogGroup)&&(catalogFilter==='all'||(catalogFilter==='used'?used.has(id):!used.has(id)))&&[e[0],e[1],exerciseGroup(id)].join(' ').toLowerCase().includes(q));if(!found.length)return '<p class="empty">Ничего не найдено</p>';return groupOrder.map(g=>{const a=found.filter(([id])=>exerciseGroup(id)===g);if(!a.length)return '';return '<details class="panel catalog-group" '+(q||catalogGroup!=='all'?'open':'')+'><summary><b>'+esc(g)+'</b> <span class="tag">'+a.length+'</span></summary>'+a.map(([id,e])=>'<article class="catalog-exercise"><div class="row spread"><h3>'+esc(e[0])+'</h3><span class="tag">'+(used.has(id)?'В журнале':'Новое')+'</span></div>'+photo(id)+'</article>').join('')+'</details>'}).join('')}
 
-function render(){refreshProfileHeader();if(profilesLocked){$('#clock').textContent=fmt(today());$('#app').innerHTML=profileScreen();$('#nav').innerHTML='';$('#nav').style.display='none';return}$('#nav').style.display='';let views={home,train,history:journalView,progress,calendar,library,health:healthView,profiles:profileScreen};$('#clock').textContent=fmt(today());$('#app').innerHTML=views[tab]();if(tab==='profiles'&&nativeHealth){for(const id of ['cloudToken','newToken','remoteId','remotePassword']){const el=$('#'+id);if(el)el.disabled=true;}const el=$('#profileStatus');if(el)el.textContent='Нативная версия: облачная запись и чтение GitHub отключены. Используйте локальные профили и резервную копию JSON.';}if(tab==='health')loadPulsePreview();$('#nav').innerHTML=[['home','⌂','Главная','Главная'],['train','＋','Тренировка','Зал'],['history','≡','Журнал','Журнал'],['progress','↗','Прогресс','Рост'],['calendar','▦','План','План'],['library','◫','Упражнения','Упр.']].map(([t,i,n,short])=>`<button class="${t===tab?'active':''}" aria-label="${n}" aria-current="${t===tab?'page':'false'}" onclick="go('${t}')"><span class="nav-icon" aria-hidden="true">${uiIcon(t)}</span><span class="nav-label nav-full">${n}</span><span class="nav-label nav-short">${short}</span></button>`).join('');tick()}
+function render(){refreshProfileHeader();if(profilesLocked){$('#clock').textContent=fmt(today());$('#app').innerHTML=shortcutPacketNotice()+profileScreen();$('#nav').innerHTML='';$('#nav').style.display='none';return}$('#nav').style.display='';let views={home,train,history:journalView,progress,calendar,library,health:healthView,profiles:profileScreen};$('#clock').textContent=fmt(today());$('#app').innerHTML=shortcutPacketNotice()+views[tab]();if(tab==='profiles'&&nativeHealth){for(const id of ['cloudToken','newToken','remoteId','remotePassword']){const el=$('#'+id);if(el)el.disabled=true;}const el=$('#profileStatus');if(el)el.textContent='Нативная версия: облачная запись и чтение GitHub отключены. Используйте локальные профили и резервную копию JSON.';}if(tab==='health')loadPulsePreview();$('#nav').innerHTML=[['home','⌂','Главная','Главная'],['train','＋','Тренировка','Зал'],['history','≡','Журнал','Журнал'],['progress','↗','Прогресс','Рост'],['calendar','▦','План','План'],['library','◫','Упражнения','Упр.']].map(([t,i,n,short])=>`<button class="${t===tab?'active':''}" aria-label="${n}" aria-current="${t===tab?'page':'false'}" onclick="go('${t}')"><span class="nav-icon" aria-hidden="true">${uiIcon(t)}</span><span class="nav-label nav-full">${n}</span><span class="nav-label nav-short">${short}</span></button>`).join('');tick()}
 function importPrivateJournal(input){
  if(profilesLocked)return;
  const fromHash=typeof input!=='string';
@@ -672,5 +723,5 @@ function importPrivateJournal(input){
  }catch(e){alert('Не удалось импортировать журнал. Используй файл JSON в разделе «План».');}
 }
 
-window.addEventListener('hashchange',()=>{if(profilesLocked)return;if(activeProfile&&location.hash.startsWith('#journal='))enterProfileJournal();else importPrivateJournal()});if(!profilesLocked){importPrivateJournal();save()}render();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#pulse=')){captureShortcutPacket();render();maybeImportShortcutPacket();return}if(profilesLocked)return;if(activeProfile&&location.hash.startsWith('#journal='))enterProfileJournal();else importPrivateJournal()});captureShortcutPacket();if(!profilesLocked){importPrivateJournal();save()}render();maybeImportShortcutPacket();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
