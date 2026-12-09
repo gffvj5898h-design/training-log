@@ -33,7 +33,7 @@ final class HealthBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate
             Metric(key: "resting_hr", identifier: .restingHeartRate, unit: pulseUnit, cumulative: false),
             Metric(key: "hrv", identifier: .heartRateVariabilitySDNN, unit: .secondUnit(with: .milli), cumulative: false),
             Metric(key: "weight", identifier: .bodyMass, unit: .gramUnit(with: .kilo), cumulative: false),
-            Metric(key: "vo2max", identifier: .vo2Max, unit: HKUnit(from: "ml/kg/min"), cumulative: false),
+            Metric(key: "vo2max", identifier: .vo2Max, unit: .literUnit(with: .milli).unitDivided(by: .gramUnit(with: .kilo)).unitDivided(by: .minute()), cumulative: false),
             Metric(key: "respiratory", identifier: .respiratoryRate, unit: pulseUnit, cumulative: false),
             Metric(key: "steps", identifier: .stepCount, unit: .count(), cumulative: true),
             Metric(key: "active_energy", identifier: .activeEnergyBurned, unit: .kilocalorie(), cumulative: true)
