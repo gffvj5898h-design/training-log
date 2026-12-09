@@ -242,7 +242,7 @@ async function restoreCloudProfile(){
 }
 async function persistProfileNow(p){await profileSaveTail;const env=await sealProfile(p,{name:p.name,state:clone(state)});localStorage.setItem(profilePrefix+p.id,JSON.stringify(env));saveError=false}
 function resetPulseScope(){pulseDBPromise=null;pulsePreview=null}
-function applyUnlockedProfile(p,data){nativeHealthMessage='';activeProfile=p;profilesLocked=false;state=clone(data.state);state.overrides??={};state.health??=[];profileRevision=0;profileToken='';profileCloudStatus='';profileSaveTail=Promise.resolve();saveError=false;resetPulseScope();query='';catalogGroup='all';catalogFilter='all';metric='bench';timerEnd=0;tab='home';if(nativeHealth)setTimeout(()=>window.trainingHealthAutoSync(),1000)}
+function applyUnlockedProfile(p,data){nativeHealthMessage='';shortcutStatusText='';activeProfile=p;profilesLocked=false;state=clone(data.state);state.overrides??={};state.health??=[];profileRevision=0;profileToken='';profileCloudStatus='';profileSaveTail=Promise.resolve();saveError=false;resetPulseScope();query='';catalogGroup='all';catalogFilter='all';metric='bench';timerEnd=0;tab='home';if(nativeHealth)setTimeout(()=>window.trainingHealthAutoSync(),1000)}
 function enterProfileJournal(){if(location.hash.startsWith('#journal=')&&confirm('Импортировать тренировочный журнал из открытой ссылки в профиль «'+activeProfile.name+'»?'))importPrivateJournal();else if(location.hash.startsWith('#journal='))window.history.replaceState(null,'',location.pathname+location.search)}
 async function createTrainingProfile(){
  if(profileBusy||pulseBusy||profileCloudBusy||activeProfile)return;
@@ -295,7 +295,7 @@ async function lockTrainingProfile(){
  try{
   await persistProfileNow(activeProfile);
   if(profileToken){try{await syncProfileCloud()}catch(e){if(!confirm('Облачная запись не завершена. Выйти, сохранив данные только на устройстве?'))return}}
-  clearTimeout(profileTimer);profileToken='';activeProfile=null;profilesLocked=true;state=emptyProfileState();resetPulseScope();query='';timerEnd=0;tab='profiles';profileCloudStatus='Профиль закрыт.';
+  clearTimeout(profileTimer);profileToken='';activeProfile=null;profilesLocked=true;state=emptyProfileState();resetPulseScope();shortcutStatusText='';query='';timerEnd=0;tab='profiles';profileCloudStatus='Профиль закрыт.';
  }catch(e){profileStatus('Выход отменён: '+e.message)}finally{profileBusy=false;render()}
 }
 function refreshProfileHeader(){const b=$('#profileButton');if(b)b.textContent=activeProfile?activeProfile.name:profilesLocked?'Вход':'Профили'}
@@ -436,7 +436,7 @@ async function importPulseClipboard(){
   if(!raw.trim())throw Error('Буфер обмена пуст.');
   if(!/^\s*(?:pulse-arrays-v1|pulse-v1)\b/i.test(raw))throw Error('В буфере обмена нет выгрузки пульса.');
   await importPulseText(raw);
- }catch(e){const input=$('#pulseText');if(input)input.focus();const status=$('#pulseStatus');if(status)status.textContent=e.message+' Вставьте исходный текст в поле ниже.';}
+ }catch(e){const input=$('#pulseText');if(input)input.focus();const status=$('#pulseStatus');if(status)status.textContent=e.message+' Вставьте исходный текст в поле ниже.';setShortcutStatus(e.message+' Используйте файл из iCloud Drive или вставьте текст.');}
 }
 
 async function importPulseText(text){
@@ -445,8 +445,9 @@ async function importPulseText(text){
  if(text.length>30000000)throw Error('Разделите историю на части до 30 МБ.');
  const rows=decodePulseExport(text),db=await pulseDB();
  await pulseBatch(db,rows);
- await loadPulsePreview();if(el)el.textContent='Обработано уникальных измерений: '+rows.length.toLocaleString('ru-RU')+'. Повторный импорт не создаёт дубликатов.';
- }catch(e){if(el)el.textContent='Ошибка: '+e.message;else alert(e.message)}finally{pulseBusy=false}
+ state.lastShortcutImport={at:Date.now(),count:rows.length};save();if(activeProfile)await profileSaveTail;
+ await loadPulsePreview();const message='Обработано уникальных измерений: '+rows.length.toLocaleString('ru-RU')+'. Всего в журнале: '+(pulsePreview?.count??'—')+'.';setShortcutStatus(message);if(el)el.textContent=message;
+ }catch(e){setShortcutStatus('Ошибка: '+e.message);if(el)el.textContent='Ошибка: '+e.message;else alert(e.message)}finally{pulseBusy=false}
 }
 async function exportPulse(){
  const profile=activeProfile;try{const rows=await readPulseRows();if(profile!==activeProfile||profilesLocked)return;
@@ -557,8 +558,20 @@ const nativeHealth=!!(window.webkit?.messageHandlers?.trainingHealth);
 let nativeHealthScope=null,nativeHealthMessage='';
 const nativeConnectedKey=id=>'training-healthkit-enabled:'+id;
 function nativeHealthStatus(t){nativeHealthMessage=t;const el=$('#nativeHealthStatus');if(el)el.textContent=t}
+
+let shortcutStatusText='';
+function shortcutName(){return typeof state.shortcutName==='string'&&state.shortcutName.trim()?state.shortcutName.trim():'Пульс'}
+function setShortcutName(name){if(profilesLocked)return;state.shortcutName=String(name).trim().slice(0,120)||'Пульс';save()}
+function openPulseShortcut(){if(profilesLocked)return;location.href='shortcuts://run-shortcut?name='+encodeURIComponent(shortcutName())}
+function setShortcutStatus(text){shortcutStatusText=text;const el=$('#shortcutStatus');if(el)el.textContent=text}
+function shortcutPanel(){
+ const last=state.lastShortcutImport;
+ const info=last&&Number.isFinite(last.at)?'Последний успешный импорт: '+new Date(last.at).toLocaleString('ru-RU')+' · '+last.count+' измерений в пакете.':'Импорт через «Команды» ещё не зарегистрирован в этом профиле.';
+ return '<section class="panel stack"><div class="row spread"><h3>Синхронизация через «Команды»</h3><span class="tag">Без нативной версии</span></div><p class="muted">Команда получает обычный пульс из «Здоровья». Сохраните результат в iCloud Drive или скопируйте в буфер обмена. При импорте повторные измерения не дублируются.</p><label>Название существующей команды<input id="pulseShortcutName" value="'+esc(shortcutName())+'" maxlength="120" onchange="setShortcutName(this.value)"></label>'+btn('Запустить команду',"setShortcutName($('#pulseShortcutName').value);openPulseShortcut()",'wide')+btn('Загрузить файл из iCloud Drive',"$('#pulseFile').click()",'primary wide')+btn('Загрузить из буфера обмена','importPulseClipboard()','wide')+'<p class="muted" id="shortcutStatus" role="status">'+esc(shortcutStatusText||info)+'</p><details><summary>Настроить автоматический сбор один раз</summary><p>В уже работающей команде с форматом pulse-arrays-v1 установите период «Последние 7 дней». После блока «Текст» добавьте «Сохранить файл» в iCloud Drive / Shortcuts / pulse.txt; выключите запрос места сохранения и включите замену существующего файла. В «Автоматизация» выберите запуск этой команды ежедневно и «Запускать немедленно».</p><p class="muted">Сбор может не выполниться при заблокированном iPhone. Веб-приложение не может самостоятельно читать файлы iCloud Drive: при обновлении выберите pulse.txt. Если пропустили более 7 дней, расширьте период выгрузки.</p></details></section>'
+}
+
 function nativeHealthPanel(){
- if(!nativeHealth)return '<section class="panel"><h3>Apple Health · HealthKit</h3><p class="muted">Прямое подключение доступно только в нативной версии для iPhone. Safari не может запрашивать разрешение HealthKit.</p></section>';
+ if(!nativeHealth)return shortcutPanel();
  if(!activeProfile)return '<section class="panel"><h3>Apple Health</h3><p>Создайте или откройте свой профиль, чтобы привязать данные именно к нему.</p>'+btn('Открыть профили',"go('profiles')",'primary wide')+'</section>';
  const enabled=localStorage.getItem(nativeConnectedKey(activeProfile.id))==='1';
  return '<section class="panel stack"><h3>Apple Health · прямой доступ</h3><p class="muted">Пульс — вся доступная история и последующие измерения. Остальные показатели — последние 90 дней. Только чтение, данные остаются на iPhone.</p>'+btn('Подключить Apple Health',"startNativeHealth('connect')",'primary wide')+(enabled?btn('Синхронизировать сейчас',"startNativeHealth('sync')",'wide')+btn('Остановить автоматическую синхронизацию','disableNativeHealth()','wide'):'')+'<small>Отключение системного доступа: «Здоровье» → профиль → приложения → «Тренировки».</small><p id="nativeHealthStatus" class="muted" role="status">'+esc(nativeHealthMessage|| (enabled?'Автообновление при входе и возвращении в приложение включено.':'Подключение ещё не запрошено.'))+'</p></section>';
@@ -600,7 +613,7 @@ window.trainingHealthReceive=async function(p){
 
 function healthView(){
  const rows=healthRows();
- return '<div class="row spread"><h2>Здоровье</h2>'+btn('К тренировкам',"go('home')")+'</div><p class="muted">Показатели из Apple Health. '+(nativeHealth?'В нативной версии данные остаются на устройстве.':'В браузере используется ручной импорт.')+'</p>'+nativeHealthPanel()+pulsePanel()+'<div class="grid metric-grid">'+Object.entries(healthTypes).map(([k,t])=>{const a=rows.filter(r=>r.type===k).sort((a,b)=>a.date.localeCompare(b.date)),last=a.at(-1);return '<section class="panel"><small>'+t.name+'</small><div class="stat metric-'+t.color+'">'+(last?last.value.toLocaleString('ru-RU',{maximumFractionDigits:2}):'—')+'</div><small>'+t.unit+(last?' · '+fmt(last.date):'')+'</small>'+(a.length?'<details><summary>История · '+a.length+'</summary>'+a.slice().reverse().map(r=>'<div class="item"><small>'+fmt(r.date)+'</small><div>'+r.value.toLocaleString('ru-RU')+' '+t.unit+'</div></div>').join('')+'</details>':'')+'</section>'}).join('')+'</div><section class="panel"><h3>Импорт из «Команд»</h3><p class="muted">Вставьте текст, скопированный командой, или выберите сохранённый TXT-файл. Повторный импорт за ту же дату обновляет значение.</p><label style="margin:10px 0">Данные<textarea id="healthInput" rows="5" placeholder="health-v1&#10;resting_hr|ГГГГ-ММ-ДД|число" style="width:100%;font-size:16px;padding:12px;resize:vertical"></textarea></label>'+btn('Импортировать',"importHealth($('#healthInput').value)",'primary wide')+'<div style="margin-top:8px">'+btn('Выбрать TXT-файл',"$('#healthFile').click()",'wide')+'</div><input hidden type="file" id="healthFile" accept=".txt,text/plain" onchange="importHealthFile(this.files[0])"><p class="muted" style="margin-top:10px">Сохраняются в этом браузере. Для переноса используйте резервную копию JSON из раздела «План».</p></section>';
+ return '<div class="row spread"><h2>Здоровье</h2>'+btn('К тренировкам',"go('home')")+'</div><p class="muted">Показатели из Apple Health. '+(nativeHealth?'В нативной версии данные остаются на устройстве.':'Веб-версия: сбор через «Команды», импорт из файла или буфера.')+'</p>'+nativeHealthPanel()+pulsePanel()+'<div class="grid metric-grid">'+Object.entries(healthTypes).map(([k,t])=>{const a=rows.filter(r=>r.type===k).sort((a,b)=>a.date.localeCompare(b.date)),last=a.at(-1);return '<section class="panel"><small>'+t.name+'</small><div class="stat metric-'+t.color+'">'+(last?last.value.toLocaleString('ru-RU',{maximumFractionDigits:2}):'—')+'</div><small>'+t.unit+(last?' · '+fmt(last.date):'')+'</small>'+(a.length?'<details><summary>История · '+a.length+'</summary>'+a.slice().reverse().map(r=>'<div class="item"><small>'+fmt(r.date)+'</small><div>'+r.value.toLocaleString('ru-RU')+' '+t.unit+'</div></div>').join('')+'</details>':'')+'</section>'}).join('')+'</div><section class="panel"><h3>Импорт из «Команд»</h3><p class="muted">Вставьте текст, скопированный командой, или выберите сохранённый TXT-файл. Повторный импорт за ту же дату обновляет значение.</p><label style="margin:10px 0">Данные<textarea id="healthInput" rows="5" placeholder="health-v1&#10;resting_hr|ГГГГ-ММ-ДД|число" style="width:100%;font-size:16px;padding:12px;resize:vertical"></textarea></label>'+btn('Импортировать',"importHealth($('#healthInput').value)",'primary wide')+'<div style="margin-top:8px">'+btn('Выбрать TXT-файл',"$('#healthFile').click()",'wide')+'</div><input hidden type="file" id="healthFile" accept=".txt,text/plain" onchange="importHealthFile(this.files[0])"><p class="muted" style="margin-top:10px">Сохраняются в этом браузере. Для переноса используйте резервную копию JSON из раздела «План».</p></section>';
 }
 
 function home(){let n=next(), recent=state.history.slice().sort((a,b)=>b.date.localeCompare(a.date))[0];return `<section class="panel hero"><div class="hero-top"><div><div class="eyebrow">СЛЕДУЮЩАЯ ТРЕНИРОВКА</div><h2>${n?names[n.type]:'Нет запланированных'}</h2><p>${n?fmt(n.date)+' · '+state.settings.time+' · '+(n.date===today()?'сегодня':n.date===add(today(),1)?'завтра':'по графику'):''}</p></div><div class="hero-mark">${uiIcon('train')}</div></div>${n?btn('Начать тренировку',`start('${n.date}','${n.type}')`,'primary'):' '}</section>${state.draft?`<div class="notice">Есть незавершённая тренировка. ${btn('Продолжить',"go('train')")}</div>`:''}${weeklyActivity()}${metricCards()}${healthSummary()}${!state.history.length?`<section class="panel"><h3>История пока пустая</h3><p class="muted">Загрузить предыдущие тренировки из персонального кода или файла.</p><div style="margin-top:10px">${btn('Импорт истории',"go('calendar')",'primary wide')}</div></section>`:''}${card('Последняя тренировка',recent?`<div class="row spread item"><b>${fmt(recent.date)}</b><span class="tag">${names[recent.type]||'Свободная'}</span></div>${recent.exercises.map(e=>`<div class="item"><b>${E[e.id][0]}</b><div class="muted">${esc(setText(e))}</div>${e.note?`<small>${esc(e.note)}</small>`:''}</div>`).join('')}`:'Нет записей')}${btn('Записать внеплановую тренировку',"start(today(),'X')",'wide')}`}
