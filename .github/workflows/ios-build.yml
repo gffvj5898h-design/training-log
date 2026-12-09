@@ -1,4 +1,4 @@
-name: iOS build check
+name: iOS device IPA
 on:
   workflow_dispatch:
   push:
@@ -9,10 +9,13 @@ on:
       - '.github/workflows/ios-build.yml'
 permissions:
   contents: read
+concurrency:
+  group: training-log-ios-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   compile:
     runs-on: macos-15
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -22,6 +25,30 @@ jobs:
         run: |
           command -v xcodegen || brew install xcodegen
           xcodegen generate
-      - name: Compile for iOS simulator
+      - name: Compile for physical iPhone (ARM64)
         run: |
-          xcodebuild -project ios/TrainingLog.xcodeproj -scheme TrainingLog -configuration Debug -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
+          set -euo pipefail
+          xcodebuild -project ios/TrainingLog.xcodeproj -scheme TrainingLog -configuration Release -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/training-build" CODE_SIGNING_ALLOWED=NO ARCHS=arm64 build
+      - name: Package locally re-signable IPA
+        run: |
+          set -euo pipefail
+          APP="$RUNNER_TEMP/training-build/Build/Products/Release-iphoneos/TrainingLog.app"
+          test -f "$APP/TrainingLog"
+          test -f "$APP/index.html"
+          lipo -verify_arch arm64 "$APP/TrainingLog"
+          plutil -lint ios/TrainingLog.entitlements
+          codesign --force --sign - --entitlements ios/TrainingLog.entitlements "$APP"
+          codesign --verify --strict "$APP"
+          codesign -d --entitlements :- "$APP"
+          mkdir -p "$RUNNER_TEMP/ipa/Payload" dist
+          ditto "$APP" "$RUNNER_TEMP/ipa/Payload/TrainingLog.app"
+          (cd "$RUNNER_TEMP/ipa" && /usr/bin/zip -q -r "$GITHUB_WORKSPACE/dist/TrainingLog-unsigned.ipa" Payload)
+          unzip -t dist/TrainingLog-unsigned.ipa
+          shasum -a 256 dist/TrainingLog-unsigned.ipa > dist/SHA256SUMS.txt
+      - name: Upload IPA for personal signing
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: TrainingLog-iPhone-IPA
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
