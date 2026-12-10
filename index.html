@@ -107,7 +107,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(max-width:359px){.hero-top{grid-template-columns:minmax(0,1fr) 48px}.hero-mark{width:48px;height:48px}.nav button .nav-label{font-size:9px}.week-dot{width:25px;height:25px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 
-.catalog-group summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px}.catalog-exercise{padding:16px 0;border-top:1px solid var(--line);margin-top:8px}.catalog-exercise h3{flex:1;min-width:140px}.catalog-exercise .photos{margin-top:10px}.catalog-exercise .tag{font-size:11px}</style></head><body><main><header><div><div class="eyebrow">ЛИЧНАЯ АКТИВНОСТЬ</div><h1>Тренировки</h1></div><div class="stack" style="align-items:end"><div class="tag" id="clock"></div><button id="profileButton" onclick="go('profiles')" style="font-size:13px;max-width:160px;overflow:hidden;text-overflow:ellipsis">Профили</button></div></header><div id="app"></div></main><nav class="nav" id="nav"></nav><script>
+.catalog-group summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px}.catalog-exercise{padding:16px 0;border-top:1px solid var(--line);margin-top:8px}.catalog-exercise h3{flex:1;min-width:140px}.catalog-exercise .photos{margin-top:10px}.catalog-exercise .tag{font-size:11px}.profile-password{display:flex;gap:6px;align-items:center}.profile-password input{flex:1;min-width:0;width:100%;font-size:16px}.profile-password button{font-size:12px;flex-shrink:0}.profile-feedback{font-size:14px;overflow-wrap:anywhere;min-height:20px}.profile-feedback:not(:empty){border-left:3px solid var(--accent);padding:8px 10px;background:var(--panel)}[aria-invalid=true]{outline:2px solid #ef6464}form.panel input,form.panel select{font-size:16px}button[data-profile-action]:disabled{opacity:.5}</style></head><body><main><header><div><div class="eyebrow">ЛИЧНАЯ АКТИВНОСТЬ</div><h1>Тренировки</h1></div><div class="stack" style="align-items:end"><div class="tag" id="clock"></div><button id="profileButton" onclick="go('profiles')" style="font-size:13px;max-width:160px;overflow:hidden;text-overflow:ellipsis">Профили</button></div></header><div id="app"></div></main><nav class="nav" id="nav"></nav><script>
 const E={"run": ["Беговая дорожка", "Кардио", "Running_Treadmill", "Начинай с лёгкого темпа; не держись за поручни. Записывай дистанцию, скорость и наклон.", "run"], "bench": ["Жим штанги лёжа", "Грудь", "Barbell_Bench_Press_-_Medium_Grip", "Лопатки сведены, стопы устойчивы; опускай гриф подконтрольно. Используй страховку.", "kg"], "fly": ["Сведения в тренажёре", "Грудь", "Butterfly", "Локти слегка согнуты; не уводи плечи чрезмерно назад.", "kg"], "dips": ["Брусья", "Грудь / трицепс", "Dips_-_Chest_Version", "Опускайся до комфортной глубины; не проваливай плечи.", "bw"], "legext": ["Разгибание ног", "Квадрицепс", "Leg_Extensions", "Совмести ось тренажёра с коленом; разгибай плавно.", "kg"], "legext2": ["Разгибание ног вперёд (как в журнале)", "Ноги", "Leg_Extensions", "Тип тренажёра не уточнён; фото показывает обычное разгибание ног.", "kg"], "rdl": ["Румынская / мёртвая тяга с гантелями", "Задняя поверхность бедра", "Stiff-Legged_Dumbbell_Deadlift", "Отводи таз назад, держи спину нейтрально и гантели близко к ногам. Фото — аналог тяги на почти прямых ногах.", "kg"], "bulgarian": ["Болгарские выпады", "Ноги", "Split_Squat_with_Dumbbells", "Задняя стопа на опоре; переднее колено движется по линии стопы. Фото с гантелями.", "kg"], "lunges": ["Выпады с гантелями", "Ноги", "Dumbbell_Lunges", "Шагай контролируемо, не заваливай колено внутрь.", "kg"], "calf": ["Подъёмы на носки", "Икры", "Standing_Calf_Raises", "Поднимайся и опускайся плавно, без раскачки.", "kg"], "abs": ["Скручивания с мячом", "Корпус", "Crunches", "Не тяни шею; выдыхай при скручивании. Фото показывает базовую технику без мяча.", "kg"], "pull": ["Подтягивания", "Спина", "Pullups", "Начинай с контролируемого виса; не раскачивайся.", "bw"], "row": ["Тяга лёжа на животе", "Спина", "Dumbbell_Incline_Row", "Грудь на опоре, тяни локти назад, не поднимай плечи. Фото — аналог движения.", "kg"], "pullover": ["Пуловер с гантелью", "Спина / грудь", "Bent-Arm_Dumbbell_Pullover", "Держи рёбра под контролем; амплитуда без боли в плечах.", "kg"], "curl": ["Подъём гантелей на бицепс", "Бицепс", "Dumbbell_Bicep_Curl", "Локти неподвижны, не раскачивай корпус.", "kg"], "barcurl": ["Подъём штанги на бицепс", "Бицепс", "Barbell_Curl", "Не отклоняй корпус; опускай штангу подконтрольно.", "kg"], "wrist": ["Сгибание кистей со штангой", "Предплечья", "Palms-Up_Barbell_Wrist_Curl_Over_A_Bench", "Предплечья на опоре; движение только в кистях.", "kg"], "lateral": ["Махи гантелями в стороны", "Плечи", "Side_Lateral_Raise", "Поднимай руки в комфортной амплитуде без рывка.", "kg"], "rear": ["Разведения в наклоне", "Задняя дельта", "Seated_Bent-Over_Rear_Delt_Raise", "Стабилизируй корпус и разводи руки без рывка.", "kg"], "plank": ["Планка", "Корпус", "Plank", "Держи корпус прямым, дыши спокойно.", "sec"], "goblet": ["Приседание с гантелью", "Ноги", "Goblet_Squat", "Держи гантель у груди; приседай до комфортной глубины.", "kg"], "legcurl": ["Сгибание ног в тренажёре", "Задняя поверхность бедра", "Lying_Leg_Curls", "Не отрывай таз от опоры; движение плавное.", "kg"]};
 E.legraise=["Подъём ног на брусьях","Корпус","","Поднимай ноги контролируемо, без раскачки.","bw"];
 E.legraise[2]='Knee_Hip_Raise_On_Parallel_Bars';
@@ -140,7 +140,7 @@ async function deriveProfileKeys(password,salt){
 }
 async function sealProfile(p,payload){
  let bytes=pUtf8(JSON.stringify(payload)),codec='json';
- if(typeof CompressionStream==='function'&&bytes.length>4096){bytes=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());codec='gzip'}
+ if(typeof CompressionStream==='function'&&typeof DecompressionStream==='function'&&bytes.length>4096){try{const packed=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());if(packed.length<bytes.length){bytes=packed;codec='gzip'}}catch{/* keep uncompressed JSON */}}
  const iv=crypto.getRandomValues(new Uint8Array(12));
  const box=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:pUtf8('training-vault-v1|'+p.id+'|'+codec)},p.keys.enc,bytes);
  return {format:'training-vault-v1',id:p.id,salt:p.salt,codec,iv:pB64(iv),box:pB64(new Uint8Array(box))};
@@ -173,13 +173,13 @@ function writeActiveProfile(){
 }
 function markProfileDirty(){if(!activeProfile)return;profileRevision++;if(profileToken)scheduleProfileSync()}
 function scheduleProfileSync(){clearTimeout(profileTimer);if(!profileToken||!activeProfile)return;profileTimer=setTimeout(()=>{if(pulseBusy||profileBusy||profileCloudBusy){scheduleProfileSync();return}syncProfileCloud().catch(()=>{})},4000)}
-function profileStatus(t){profileCloudStatus=t;const el=$('#profileStatus');if(el)el.textContent=t}
+function profileStatus(t){profileCloudStatus=t;for(const el of document.querySelectorAll('[data-profile-feedback],#profileStatus'))el.textContent=t}
 function profilePath(id){if(!validProfileId(id))throw Error('Некорректный ID профиля.');return 'users/'+id+'/vault.json'}
 async function githubProfileRequest(id,token='',options={}){
  if(nativeHealth)throw Error('В нативной версии доступ к GitHub отключён для защиты данных HealthKit.');
  const url='https://api.github.com/repos/'+profileRepo+'/contents/'+profilePath(id)+(options.method==='PUT'?'':'?ref='+profileBranch);
  const headers={Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(options.method==='PUT'?{'Content-Type':'application/json'}:{}),...(token?{Authorization:'Bearer '+token}:{})};
- const response=await fetch(url,{...options,headers,cache:'no-store',credentials:'omit',redirect:'error'});
+ const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),20000);let response;try{response=await fetch(url,{...options,headers,cache:'no-store',credentials:'omit',redirect:'error',signal:controller.signal})}finally{clearTimeout(timeout)}
  if(response.status===404&&options.method!=='PUT')return null;
  if(!response.ok)throw Error('GitHub: HTTP '+response.status+'. Проверьте права доступа и состояние репозитория.');
  return response.json();
@@ -202,6 +202,7 @@ async function putCloudProfile(id,env,token,expectedSha){
 async function syncProfileCloud(){
  if(nativeHealth)return;
  if(!activeProfile||!profileToken||profileCloudBusy)return;
+ if(!activeProfile.cloudEligible){profileToken='';profileStatus('Для записи в публичный GitHub требуется профиль с паролем от 14 символов. Локальный журнал сохранён.');return}
  if(pulseBusy){scheduleProfileSync();return}
  const p=activeProfile,token=profileToken,rev=profileRevision;profileCloudBusy=true;
  try{
@@ -218,7 +219,8 @@ async function syncProfileCloud(){
  finally{profileCloudBusy=false;refreshProfileHeader()}
 }
 async function connectProfileCloud(){
- if(!activeProfile||profileBusy||profileCloudBusy)return;
+ if(!activeProfile||profileBlocked())return;
+ if(!activeProfile.cloudEligible){profileStatus('Для облачной записи требуется пароль от 14 символов. Локальный журнал работает без токена.');return}
  const input=$('#cloudToken');const token=input?.value.trim()||'';if(input)input.value='';
  if(!token){profileStatus('Укажите токен с правами Contents: Read and write только для этого проекта.');return}
  if(!confirm('Сохранить зашифрованную копию данных в GitHub? Токен останется только в памяти текущего сеанса и не будет записан в проект.'))return;
@@ -241,75 +243,148 @@ async function restoreCloudProfile(){
  }catch(e){profileStatus('Ошибка: '+e.message)}finally{profileBusy=false;render();maybeImportShortcutPacket()}
 }
 async function persistProfileNow(p){await profileSaveTail;const env=await sealProfile(p,{name:p.name,state:clone(state)});localStorage.setItem(profilePrefix+p.id,JSON.stringify(env));saveError=false}
-function resetPulseScope(){pulseDBPromise=null;pulsePreview=null}
+function resetPulseScope(){const old=pulseDBPromise;pulseDBPromise=null;pulsePreview=null;if(old)old.then(db=>db.close()).catch(()=>{})}
 function applyUnlockedProfile(p,data){nativeHealthMessage='';shortcutStatusText='';activeProfile=p;profilesLocked=false;state=clone(data.state);state.overrides??={};state.health??=[];profileRevision=0;profileToken='';profileCloudStatus='';profileSaveTail=Promise.resolve();saveError=false;resetPulseScope();query='';catalogGroup='all';catalogFilter='all';metric='bench';timerEnd=0;tab='home';if(nativeHealth)setTimeout(()=>window.trainingHealthAutoSync(),1000)}
 function enterProfileJournal(){if(location.hash.startsWith('#journal=')&&confirm('Импортировать тренировочный журнал из открытой ссылки в профиль «'+activeProfile.name+'»?'))importPrivateJournal();else if(location.hash.startsWith('#journal='))window.history.replaceState(null,'',location.pathname+location.search)}
+
+function profileField(id){return $('#'+id)}
+function profileValue(id){return profileField(id)?.value||''}
+function profileError(message,field){profileStatus(message);const el=field&&profileField(field);if(el){el.setAttribute('aria-invalid','true');el.focus();}return false}
+function clearProfileErrors(){for(const el of document.querySelectorAll('#app [aria-invalid]'))el.removeAttribute('aria-invalid')}
+function profileWorking(on,message){
+ profileBusy=on;
+ for(const el of document.querySelectorAll('#app [data-profile-action],#app [data-profile-input]'))el.disabled=on;
+ if(message)profileStatus(message);
+ const b=$('#profileButton');if(b)b.disabled=on;
+}
+function profileBlocked(){if(profileBusy||pulseBusy||profileCloudBusy){profileStatus('Другая операция ещё выполняется. Дождитесь её завершения.');return true}return false}
+function profileAction(label,code,cls='wide'){return '<button type="button" class="'+cls+'" data-profile-action onclick="'+code+'">'+label+'</button>'}
+function profileFeedback(){return '<p class="profile-feedback muted" data-profile-feedback role="status" aria-live="polite">'+esc(profileCloudStatus||'')+'</p>'}
+function profileInput(id,label,opts=''){return '<label>'+label+'<input id="'+id+'" data-profile-input '+opts+'></label>'}
+function profilePassword(id,label,autocomplete){return '<label>'+label+'<div class="profile-password"><input type="password" id="'+id+'" data-profile-input autocomplete="'+autocomplete+'" maxlength="256" autocapitalize="off" spellcheck="false"><button type="button" data-profile-action onclick="toggleProfilePassword(\''+id+'\',this)" aria-label="Показать пароль">Показать</button></div></label>'}
+function toggleProfilePassword(id,button){const el=profileField(id);if(!el)return;el.type=el.type==='password'?'text':'password';button.textContent=el.type==='password'?'Показать':'Скрыть';button.setAttribute('aria-label',el.type==='password'?'Показать пароль':'Скрыть пароль')}
+function profileFormAction(e,fn){e.preventDefault();fn().catch(error=>{profileWorking(false);profileStatus('Ошибка: '+(error?.message||String(error)))})}
+function profileUUID(){if(typeof crypto.randomUUID==='function')return crypto.randomUUID();const a=crypto.getRandomValues(new Uint8Array(16));a[6]=(a[6]&15)|64;a[8]=(a[8]&63)|128;const h=Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20)}
+function withProfileTimeout(promise,ms,message){let timer;return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(message)),ms)})]).finally(()=>clearTimeout(timer))}
+function storeNewProfile(p,envelope,extra={}){
+ const storageKey=profilePrefix+p.id;
+ if(localStorage.getItem(storageKey))throw Error('ID профиля уже существует.');
+ try{localStorage.setItem(storageKey,JSON.stringify(envelope));if(!localStorage.getItem(storageKey))throw Error('Хранилище не подтвердило запись.');setProfileMeta({id:p.id,name:p.name,remoteSha:null,...extra});if(!profileMeta(p.id))throw Error('Не удалось сохранить список пользователей.')}
+ catch(e){try{if(!profileMeta(p.id))localStorage.removeItem(storageKey)}catch{}throw e}
+}
 async function createTrainingProfile(){
- if(profileBusy||pulseBusy||profileCloudBusy||activeProfile)return;
- const name=$('#newName').value.trim(),password=$('#newPassword').value,repeat=$('#newRepeat').value,token=$('#newToken').value.trim(),migrate=!!$('#migrateLegacy')?.checked;
- if(name.length<1||name.length>60){profileStatus('Введите имя длиной от 1 до 60 символов.');return}
- if(password.length<14||password.length>256||password!==repeat){profileStatus('Пароль: не менее 14 символов, оба поля должны совпадать.');return}
- if(!crypto.subtle||typeof crypto.randomUUID!=='function'){profileStatus('Профили требуют современного браузера и HTTPS.');return}
- profileBusy=true;$('#newPassword').value='';$('#newRepeat').value='';$('#newToken').value='';profileStatus('Создание профиля…');
+ if(profileBlocked())return;
+ if(activeProfile){profileStatus('Для создания другого пользователя сначала выйдите из текущего профиля.');return}
+ clearProfileErrors();
+ const name=profileValue('newName').trim(),password=profileValue('newPassword'),token=profileValue('newToken').trim(),migrate=!!profileField('migrateLegacy')?.checked;
+ if(name.length<1||name.length>60)return profileError('Введите имя от 1 до 60 символов.','newName');
+ if(profileList().some(p=>p.name.trim().toLocaleLowerCase('ru')===name.toLocaleLowerCase('ru')))return profileError('Пользователь с таким именем уже существует. Выберите другое имя или войдите в профиль.','newName');
+ if(password.length<8||password.length>256)return profileError('Пароль должен содержать от 8 до 256 символов.','newPassword');
+ if(token&&password.length<14)return profileError('Для хранения в публичном GitHub нужен пароль от 14 символов. Создайте локальный профиль без токена или используйте длинный пароль.','newPassword');
+ let committed=false,warning='';
+ profileWorking(true,'Создание профиля и шифрование…');
  try{
-  const old=(!profilesLocked&&migrate&&profileList().length===0)?clone(state):emptyProfileState();
-  const migratePulse=!profilesLocked&&migrate&&profileList().length===0;
-  let previousPulse=[];if(migratePulse)previousPulse=await readPulseRows();
-  const p={id:crypto.randomUUID(),name,salt:pB64(crypto.getRandomValues(new Uint8Array(16)))};p.keys=await deriveProfileKeys(password,p.salt);
-  const local=await sealProfile(p,{name,state:old});localStorage.setItem(profilePrefix+p.id,JSON.stringify(local));setProfileMeta({id:p.id,name,remoteSha:null});
-  applyUnlockedProfile(p,{name,state:old});
-  if(previousPulse.length)await pulseBatch(await pulseDB(),previousPulse);
-  if(token){profileToken=token;try{await syncProfileCloud()}catch{}}
-  else profileStatus('Профиль создан локально. Папка GitHub появится после подключения записи.');
-  tab='profiles';enterProfileJournal();
- }catch(e){profileStatus('Ошибка создания: '+e.message)}finally{profileBusy=false;render();maybeImportShortcutPacket()}
+  if(typeof crypto==='undefined'||!crypto.subtle||typeof crypto.getRandomValues!=='function')throw Error('Шифрование недоступно в этом браузере. Откройте приложение по HTTPS в Safari.');
+  const move=!profilesLocked&&migrate&&profileList().length===0;
+  const initialState=move?clone(state):emptyProfileState();
+  if(!validProfileState(initialState))throw Error('Старый журнал не прошёл проверку формата. Сохраните резервную копию JSON. Для пустого профиля снимите флажок переноса.');
+  let previousPulse=[];
+  if(move){try{previousPulse=await withProfileTimeout(readPulseRows(),8000,'Не удалось прочитать старый пульс за 8 секунд.');}catch(e){warning=' Журнал перенесён, пульс пока остаётся в старом хранилище. '+e.message;}}
+  const p={id:profileUUID(),name,salt:pB64(crypto.getRandomValues(new Uint8Array(16))),cloudEligible:password.length>=14};
+  p.keys=await withProfileTimeout(deriveProfileKeys(password,p.salt),30000,'Шифрование не завершилось. Попробуйте снова.');
+  const local=await sealProfile(p,{name,state:initialState});
+  await openProfileEnvelope(p,local);
+  storeNewProfile(p,local,{legacyPulsePending:move&&(!!warning||previousPulse.length>0),legacyOwner:move});
+  committed=true;applyUnlockedProfile(p,{name,state:initialState});
+  if(previousPulse.length){
+   try{const db=await pulseDB();for(let i=0;i<previousPulse.length;i+=500){await pulseBatch(db,previousPulse.slice(i,i+500))}setProfileMeta({...profileMeta(p.id),legacyPulsePending:false})}
+   catch(e){warning=' Профиль создан; перенос пульса не завершён. Старые измерения сохранены. '+e.message}
+  }
+  tab='profiles';profileStatus('Профиль создан. '+(move?'Существующий журнал перенесён.':'Новый журнал пуст.')+warning);
+  if(token){profileToken=token;try{await syncProfileCloud()}catch(e){profileStatus('Профиль создан локально. GitHub: '+e.message+warning)}}
+  enterProfileJournal();
+ }catch(e){profileStatus((committed?'Профиль создан, дополнительная операция не завершена: ':'Не удалось создать профиль: ')+(e?.message||String(e)))}
+ finally{profileWorking(false);if(committed){render();maybeImportShortcutPacket()}}
 }
 async function loginTrainingProfile(){
- if(profileBusy||pulseBusy||profileCloudBusy||activeProfile)return;
- const id=$('#loginId')?.value,password=$('#loginPassword')?.value||'';
- if(!id||!password){profileStatus('Выберите профиль и введите пароль.');return}
- profileBusy=true;$('#loginPassword').value='';profileStatus('Проверка пароля…');
+ if(profileBlocked())return;
+ if(activeProfile)return profileError('Сначала выйдите из текущего профиля.');
+ clearProfileErrors();const id=profileValue('loginId'),password=profileValue('loginPassword');
+ if(!id||!password)return profileError('Выберите профиль и введите пароль.','loginPassword');
+ let entered=false;profileWorking(true,'Проверка пароля…');
  try{
   const raw=localStorage.getItem(profilePrefix+id);if(!raw)throw Error('Локальная копия профиля не найдена.');
-  const {p,data}=await unlockEnvelope(id,password,JSON.parse(raw));
-  applyUnlockedProfile(p,data);enterProfileJournal();
- }catch(e){profileStatus(e.message)}finally{profileBusy=false;render();maybeImportShortcutPacket()}
+  const {p,data}=await withProfileTimeout(unlockEnvelope(id,password,JSON.parse(raw)),30000,'Проверка пароля не завершилась. Попробуйте снова.');
+  p.cloudEligible=password.length>=14;applyUnlockedProfile(p,data);entered=true;enterProfileJournal();
+ }catch(e){profileError(e?.message||String(e),'loginPassword')}
+ finally{profileWorking(false);if(entered){render();maybeImportShortcutPacket()}}
 }
 async function loginCloudProfile(){
- if(profileBusy||pulseBusy||profileCloudBusy||activeProfile)return;
- const id=$('#remoteId').value.trim().toLowerCase(),password=$('#remotePassword').value;
- if(!validProfileId(id)||!password){profileStatus('Введите ID профиля из GitHub и пароль.');return}
- if(profileMeta(id)){profileStatus('Этот профиль уже сохранён на устройстве. Войдите через локальный список.');return}
- profileBusy=true;$('#remotePassword').value='';profileStatus('Чтение зашифрованного файла…');
+ if(profileBlocked())return;
+ if(activeProfile)return profileError('Сначала выйдите из текущего профиля.');
+ clearProfileErrors();const id=profileValue('remoteId').trim().toLowerCase(),password=profileValue('remotePassword');
+ if(!validProfileId(id))return profileError('Введите действительный ID профиля (UUID).','remoteId');
+ if(!password)return profileError('Введите пароль.','remotePassword');
+ if(profileMeta(id))return profileError('Этот профиль уже сохранён на устройстве. Войдите через локальный список.','loginId');
+ let entered=false;profileWorking(true,'Чтение зашифрованного файла…');
  try{
   const r=await readCloudProfile(id);if(!r)throw Error('Папка пользователя не найдена в GitHub.');
-  const {p,data}=await unlockEnvelope(id,password,r.envelope);
-  const local=await sealProfile(p,{name:p.name,state:data.state});localStorage.setItem(profilePrefix+p.id,JSON.stringify(local));setProfileMeta({id:p.id,name:p.name,remoteSha:r.sha});
-  applyUnlockedProfile(p,data);if(Array.isArray(data.pulse))await importVaultPulse(data.pulse);enterProfileJournal();
- }catch(e){profileStatus(e.message)}finally{profileBusy=false;render();maybeImportShortcutPacket()}
+  const {p,data}=await unlockEnvelope(id,password,r.envelope);p.cloudEligible=password.length>=14;
+  const local=await sealProfile(p,{name:p.name,state:data.state});storeNewProfile(p,local,{remoteSha:r.sha});
+  applyUnlockedProfile(p,data);entered=true;
+  if(Array.isArray(data.pulse))try{await importVaultPulse(data.pulse)}catch(e){tab='profiles';profileStatus('Журнал загружен, перенос пульса не завершён: '+e.message)}
+  enterProfileJournal();
+ }catch(e){profileStatus('Вход из GitHub: '+(e?.message||String(e)))}
+ finally{profileWorking(false);if(entered){render();maybeImportShortcutPacket()}}
 }
+async function retryLegacyPulse(){
+ if(profileBlocked()||!activeProfile||!profileMeta(activeProfile.id)?.legacyOwner)return;
+ const p=activeProfile;profileWorking(true,'Чтение старого хранилища пульса…');
+ let db;
+ try{
+  db=await openPulseDatabase('training-pulse-v1');
+  const raw=await readRowsFromDB(db);
+  const target=await pulseDB();for(let i=0;i<raw.length;i+=500)await pulseBatch(target,raw.slice(i,i+500));
+  setProfileMeta({...profileMeta(p.id),legacyPulsePending:false});
+  profileStatus('Перенос пульса завершён. Обработано '+raw.length+' измерений.');
+ }catch(e){profileStatus('Перенос не завершён: '+e.message+' Старые данные не удалены.')}
+ finally{if(db)db.close();profileWorking(false);render()}
+}
+function profileScreen(){
+ const profiles=profileList(),legacy=!profiles.length&&!profilesLocked,used=state.history.length;
+ if(activeProfile){const p=activeProfile,m=profileMeta(p.id)||{};
+  return '<h2>Профиль</h2><section class="panel stack"><h3>'+esc(p.name)+'</h3><span class="tag">Личный журнал · '+used+' тренировок</span><label>ID профиля<input readonly value="'+p.id+'" onclick="this.select()"></label>'+profileAction('Скопировать ID','copyProfileId()')+'<p class="muted">Журнал и значения пульса зашифрованы. Пароль не сохраняется.</p>'+profileAction('Выйти / сменить пользователя','lockTrainingProfile()','primary wide')+profileFeedback()+'</section>'+
+  (m.legacyOwner&&m.legacyPulsePending?'<section class="panel stack"><h3>Перенос старого пульса</h3><p class="muted">Старое хранилище не удалено.</p>'+profileAction('Повторить перенос пульса','retryLegacyPulse()')+profileFeedback()+'</section>':'')+
+  '<section class="panel stack"><h3>Хранение в GitHub</h3><small>'+esc(profilePath(p.id))+'</small><p class="muted">'+(m.remoteSha?'Облачный файл создан.':'Локальный профиль. Облачный файл ещё не создан.')+'</p>'+
+  (profileToken?profileAction('Сохранить сейчас','syncProfileCloud().catch(()=>{})','primary wide')+profileAction('Отключить облачную запись','disconnectProfileCloud()'):profilePassword('cloudToken','Токен GitHub (необязательно)','off')+profileAction('Подключить запись и сохранить','connectProfileCloud()','primary wide'))+
+  (m.remoteSha?profileAction('Восстановить из GitHub','restoreCloudProfile()'):'')+profileFeedback()+'<small>Токен нужен только для записи. Пароль профиля не передаётся в GitHub. Для публичного хранилища нужен пароль от 14 символов. <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener noreferrer">Настройки токена GitHub</a>. Токен действует только в текущем сеансе. Серверной авторизации нет.</small></section>'+btn('Назад к тренировкам',"go('home')",'wide')
+ }
+ return '<h2>'+ (profilesLocked?'Вход в приложение':'Пользователи')+'</h2><p class="muted">У каждого пользователя отдельный журнал, план и данные здоровья.</p>'+
+ (profiles.length?'<form class="panel stack" onsubmit="profileFormAction(event,loginTrainingProfile)" novalidate><h3>Войти</h3><label>Пользователь<select id="loginId" data-profile-input>'+profiles.map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join('')+'</select></label>'+profilePassword('loginPassword','Пароль','current-password')+'<button type="submit" class="primary wide" data-profile-action>Войти</button>'+profileFeedback()+'</form>':'')+
+ '<form class="panel stack" onsubmit="profileFormAction(event,createTrainingProfile)" novalidate><h3>Создать нового пользователя</h3>'+profileInput('newName','Имя','maxlength="60" autocomplete="username"')+profilePassword('newPassword','Пароль (не менее 8 символов)','new-password')+'<small>Пароль понадобится при следующем входе. Восстановление забытого пароля невозможно.</small>'+
+ (legacy?'<label class="row"><input type="checkbox" id="migrateLegacy" data-profile-input '+(used||state.health?.length?'checked':'')+'>Перенести текущий журнал и пульс</label><small>Старые данные остаются на устройстве; без переноса новый журнал пуст.</small>':'<small>Новый профиль будет пустым.</small>')+
+ '<details><summary>Хранение в GitHub (необязательно)</summary>'+profilePassword('newToken','Токен GitHub','off')+'<small>Без токена профиль создаётся локально. Для облачной записи пароль от 14 символов.</small></details><button type="submit" class="primary wide" data-profile-action>Создать профиль</button>'+profileFeedback()+'</form>'+
+ '<details class="panel"><summary>Вход с другого устройства (GitHub)</summary><form class="stack" onsubmit="profileFormAction(event,loginCloudProfile)" novalidate>'+profileInput('remoteId','ID профиля','autocomplete="off" autocapitalize="off"')+profilePassword('remotePassword','Пароль','current-password')+'<button type="submit" class="wide" data-profile-action>Загрузить профиль</button>'+profileFeedback()+'</form></details>'+
+ (!profilesLocked?btn('Назад к локальному журналу',"go('home')",'wide'):'');
+}
+
 async function lockTrainingProfile(){
- if(!activeProfile||profileBusy||pulseBusy||profileCloudBusy){profileStatus('Дождитесь завершения импорта или сохранения данных.');return}
+ if(!activeProfile||profileBlocked())return
  if(state.draft&&!confirm('Выйти из профиля? Черновик будет сохранён.'))return;
- profileBusy=true;clearTimeout(profileTimer);
+ profileWorking(true,'Сохранение профиля…');clearTimeout(profileTimer);
  try{
   await persistProfileNow(activeProfile);
   if(profileToken){try{await syncProfileCloud()}catch(e){if(!confirm('Облачная запись не завершена. Выйти, сохранив данные только на устройстве?'))return}}
   clearTimeout(profileTimer);profileToken='';activeProfile=null;profilesLocked=true;state=emptyProfileState();resetPulseScope();shortcutStatusText='';query='';timerEnd=0;tab='profiles';profileCloudStatus='Профиль закрыт.';
- }catch(e){profileStatus('Выход отменён: '+e.message)}finally{profileBusy=false;render();maybeImportShortcutPacket()}
+ }catch(e){profileStatus('Выход отменён: '+e.message)}finally{profileWorking(false);render();maybeImportShortcutPacket()}
 }
 function refreshProfileHeader(){const b=$('#profileButton');if(b)b.textContent=activeProfile?activeProfile.name:profilesLocked?'Вход':'Профили'}
-function profileScreen(){
- const profiles=profileList(),legacy=!profiles.length&&!profilesLocked,used=state.history.length;
- if(activeProfile){const p=activeProfile,m=profileMeta(p.id)||{};return '<h2>Профиль</h2><section class="panel stack"><h3>'+esc(p.name)+'</h3><span class="tag">Личный журнал · '+used+' тренировок</span><small>ID для входа с другого устройства</small><input readonly value="'+p.id+'" aria-label="ID профиля" onclick="this.select()">'+btn('Скопировать ID','copyProfileId()','wide')+'<p class="muted">Журнал зашифрован. Значения пульса зашифрованы, время измерений хранится в локальном индексе. Пароль не сохраняется.</p>'+btn('Выйти / сменить пользователя','lockTrainingProfile()','primary wide')+'</section><section class="panel stack"><h3>Хранение в GitHub</h3><small>'+esc(profilePath(p.id))+'</small><p class="muted">'+(m.remoteSha?'Облачный файл создан.':'Папка ещё не создана.')+'</p><p class="muted">В GitHub записывается зашифрованная копия журнала, плана, здоровья и пульса. Запись требует разрешения владельца репозитория. Токен не сохраняется; не передавайте токен другим пользователям.</p>'+(profileToken?btn('Сохранить сейчас','syncProfileCloud().catch(()=>{})','primary wide')+btn('Отключить облачную запись','disconnectProfileCloud()','wide'):'<label>Токен GitHub (только на время сеанса)<input type="password" id="cloudToken" autocomplete="off" placeholder="Contents: Read and write"></label>'+btn('Подключить запись и сохранить','connectProfileCloud()','primary wide'))+(m.remoteSha?btn('Восстановить из GitHub','restoreCloudProfile()','wide'):'')+'<small>Токен создаётся на <a href="https://github.com/settings/personal-access-tokens" target="_blank" rel="noopener noreferrer">странице GitHub</a> с доступом только к этому репозиторию. Публичный репозиторий хранит только шифротекст; серверная авторизация пока не настроена.</small><p id="profileStatus" class="muted" role="status">'+esc(profileCloudStatus)+'</p></section>'+btn('Назад к тренировкам',"go('home')",'wide')}
- return '<h2>'+ (profilesLocked?'Вход в приложение':'Пользователи')+'</h2><p class="muted">Каждому пользователю — отдельный журнал, план, черновики и данные здоровья.</p><p id="profileStatus" class="notice" role="status">'+esc(profileCloudStatus||'Выберите действие.')+'</p>'+(profiles.length?'<section class="panel stack"><h3>Войти в существующий профиль</h3><label>Пользователь<select id="loginId">'+profiles.map(p=>'<option value="'+p.id+'">'+esc(p.name)+'</option>').join('')+'</select></label><label>Пароль<input type="password" id="loginPassword" autocomplete="current-password"></label>'+btn('Войти','loginTrainingProfile()','primary wide')+'</section>':'')+'<section class="panel stack"><h3>Создать нового пользователя</h3><label>Имя<input id="newName" maxlength="60" autocomplete="username"></label><label>Пароль (от 14 символов)<input type="password" id="newPassword" autocomplete="new-password"></label><label>Повтор пароля<input type="password" id="newRepeat" autocomplete="new-password"></label>'+(legacy?'<label class="row"><input type="checkbox" id="migrateLegacy" '+(used||state.health?.length?'checked':'')+'>Перенести текущий локальный журнал и пульс в этот первый профиль</label><small>Старый незашифрованный журнал остаётся резервной копией на устройстве; новый профиль без переноса пуст.</small>':'<small>Новый профиль будет пустым.</small>')+'<label>Токен GitHub (необязательно)<input type="password" id="newToken" autocomplete="off" placeholder="Для создания облачной папки"></label><small>С токеном папка создаётся сразу. Без токена профиль работает локально, GitHub подключается позже. Используйте длинный уникальный пароль: восстановить забытый пароль невозможно.</small>'+btn('Создать профиль','createTrainingProfile()','primary wide')+'</section><section class="panel stack"><h3>Войти с другого устройства</h3><label>ID профиля<input id="remoteId" autocomplete="off" placeholder="ID из созданного профиля"></label><label>Пароль<input id="remotePassword" type="password" autocomplete="current-password"></label>'+btn('Загрузить зашифрованный профиль','loginCloudProfile()','wide')+'</section>'+(!profilesLocked?btn('Назад к локальному журналу',"go('home')",'wide'):'');
-}
 async function copyProfileId(){try{await navigator.clipboard.writeText(activeProfile.id);profileStatus('ID скопирован.')}catch{profileStatus('Выделите и скопируйте ID из поля выше.')}}
 
 function save(){if(profilesLocked)return;if(activeProfile){writeActiveProfile();return}try{localStorage.setItem(key,JSON.stringify(state));saveError=false}catch{saveError=true;alert('Хранилище недоступно. Экспортируй резервную копию.')}}
 function schedule(from=today(),n=90){let start=state.settings.start, out=[], idx=0;let end=add(from,n);if(start>end)return out;for(let d=start;d<=end;d=add(d,1)){if(state.settings.days.includes(parse(d).getDay())){let type=['C','B','A'][idx++%3];if(d>=from)out.push({date:d,type:state.overrides[d]||type})}}for(let [date,type] of Object.entries(state.overrides))if(date>=from&&date<=end&&!out.some(x=>x.date===date))out.push({date,type});return out.filter(x=>x.type!=='skip').sort((a,b)=>a.date.localeCompare(b.date))}
 const complete=d=>state.history.some(x=>x.date===d);const next=()=>schedule().find(x=>!complete(x.date));
-function card(title,body){return `<section class="panel"><h3>${title}</h3>${body}</section>`}function btn(text,code,cls=''){return `<button class="${cls}" onclick="${code}">${text}</button>`}function go(t){if(profileBusy)return;tab=t;render();window.scrollTo(0,0)}function photo(id){let e=E[id];if(!e[2])return '<p class="muted">'+esc(e[3])+'</p>';let base='https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/'+encodeURIComponent(e[2])+'/';return `<div class="photos">${[0,1].map((n)=>`<img loading="lazy" src="${base+n}.jpg" alt="${esc(e[0])}: ${n?'конечная':'начальная'} позиция" onerror="this.onerror=null;this.src=fallback('${id}',${n})">`).join('')}</div><small>${esc(e[3])} · <a href="https://yuhonas.github.io/free-exercise-db/" target="_blank" rel="noopener">Источник фото</a></small>`}
+function card(title,body){return `<section class="panel"><h3>${title}</h3>${body}</section>`}function btn(text,code,cls=''){return `<button class="${cls}" onclick="${code}">${text}</button>`}function go(t){if(profileBusy){profileStatus('Операция с профилем выполняется.');return}tab=t;render();window.scrollTo(0,0)}function photo(id){let e=E[id];if(!e[2])return '<p class="muted">'+esc(e[3])+'</p>';let base='https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/'+encodeURIComponent(e[2])+'/';return `<div class="photos">${[0,1].map((n)=>`<img loading="lazy" src="${base+n}.jpg" alt="${esc(e[0])}: ${n?'конечная':'начальная'} позиция" onerror="this.onerror=null;this.src=fallback('${id}',${n})">`).join('')}</div><small>${esc(e[3])} · <a href="https://yuhonas.github.io/free-exercise-db/" target="_blank" rel="noopener">Источник фото</a></small>`}
 function fallback(id,n){let label=E[id][0];let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="360" height="280" viewBox="0 0 360 280"><rect width="360" height="280" fill="#eef1ec"/><rect x="40" y="60" width="280" height="130" rx="12" fill="#dce4d9"/><path d="M142 130h76m-38-38v76" stroke="#62725b" stroke-width="8" stroke-linecap="round"/><text x="180" y="215" text-anchor="middle" font-size="14" fill="#28382c">Фото недоступно офлайн</text><text x="180" y="238" text-anchor="middle" font-size="11" fill="#28382c">${esc(label)}</text></svg>`;return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
 function setText(e){return e.sets.map(s=>E[e.id][4]==='run'?`${s.w??'—'} км · ${s.r==null?'—':Number(s.r.toFixed(2))} км/ч${s.incline==null?'':' · наклон '+s.incline}`:E[e.id][4]==='sec'?`${s.r??'—'} с`:E[e.id][4]==='duration'?`${s.r??'—'} мин${s.w==null?'':' · уровень '+s.w}`:`${s.w==null?'—':s.w+' кг'} × ${s.r??'—'}`).join(' / ')}
 function values(id){return state.history.slice().sort((a,b)=>a.date.localeCompare(b.date)).flatMap(h=>{let sets=h.exercises.filter(e=>e.id===id).flatMap(e=>e.sets),mode=E[id][4];let nums=sets.map(s=>mode==='kg'?(s.w!=null&&s.r!=null?(id==='bench'&&s.r<=15?s.w*(1+s.r/30):id==='bench'?null:s.w):null):s.r).filter(Number.isFinite);return nums.length?[{d:h.date,v:Math.max(...nums)}]:[]})}
@@ -371,7 +446,7 @@ async function unsealPulseRow(p,r){
  const data=JSON.parse(pDecode(bytes));return {id:data.id,time:r.time,value:data.value};
 }
 async function readPulseRows(){
- const p=activeProfile,db=await pulseDB(),rows=await new Promise((resolve,reject)=>{const req=db.transaction('samples','readonly').objectStore('samples').index('time').getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)});
+ const p=activeProfile,db=await pulseDB(),rows=await readRowsFromDB(db);
  if(!p)return rows;const decoded=[];for(let i=0;i<rows.length;i+=500)decoded.push(...await Promise.all(rows.slice(i,i+500).map(r=>unsealPulseRow(p,r))));return decoded;
 }
 async function importVaultPulse(rows){
@@ -379,15 +454,24 @@ async function importVaultPulse(rows){
  const db=await pulseDB();for(let i=0;i<clean.length;i+=500)await pulseBatch(db,clean.slice(i,i+500));
 }
 
+function openPulseDatabase(name){
+ return new Promise((resolve,reject)=>{
+  let request,finished=false;
+  const fail=e=>{if(finished)return;finished=true;clearTimeout(timer);reject(e||Error('Хранилище пульса недоступно.'))};
+  const timer=setTimeout(()=>fail(Error('Хранилище пульса не ответило.')),8000);
+  try{request=indexedDB.open(name,1)}catch(e){fail(e);return}
+  request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains('samples'))db.createObjectStore('samples',{keyPath:'id'}).createIndex('time','time')};
+  request.onsuccess=()=>{const db=request.result;if(finished){db.close();return}finished=true;clearTimeout(timer);db.onversionchange=()=>db.close();resolve(db)};
+  request.onerror=()=>fail(request.error);
+  request.onblocked=()=>fail(Error('Хранилище занято другой вкладкой. Закройте другие окна приложения.'));
+ });
+}
 function pulseDB(){
  if(profilesLocked)return Promise.reject(Error('Войдите в профиль.'));
- if(!pulseDBPromise)pulseDBPromise=new Promise((resolve,reject)=>{
-  const request=indexedDB.open('training-pulse-v1'+(activeProfile?':'+activeProfile.id:''),1);
-  request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains('samples'))db.createObjectStore('samples',{keyPath:'id'}).createIndex('time','time')};
-  request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
- }).catch(e=>{pulseDBPromise=null;throw e});
+ if(!pulseDBPromise){const promise=openPulseDatabase('training-pulse-v1'+(activeProfile?':'+activeProfile.id:''));pulseDBPromise=promise;promise.catch(()=>{if(pulseDBPromise===promise)pulseDBPromise=null})}
  return pulseDBPromise;
 }
+function readRowsFromDB(db){return withProfileTimeout(new Promise((resolve,reject)=>{const req=db.transaction('samples','readonly').objectStore('samples').index('time').getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)}),8000,'Не удалось прочитать пульс.')}
 function decodePulse(text){
  const lines=text.replace(/^\uFEFF/,'').split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
  if(lines.shift()!=='pulse-v1'||!lines.length)throw Error('Первая строка должна быть pulse-v1.');
