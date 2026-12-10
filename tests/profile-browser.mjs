@@ -1,0 +1,71 @@
+// Local browser smoke test. All accounts, pulse values and GitHub requests are synthetic.
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+const html=await readFile(new URL('../index.html',import.meta.url));
+const server=createServer((req,res)=>{if(req.url==='/'||req.url.startsWith('/?')){res.setHeader('content-type','text/html; charset=utf-8');res.end(html)}else{res.writeHead(404);res.end()}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));
+let browser;
+try{
+ browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_BIN||undefined,args:['--no-sandbox']});
+ const context=await browser.newContext({serviceWorkers:'block',viewport:{width:393,height:852},isMobile:true,hasTouch:true});
+ const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+ page.on('dialog',d=>d.accept());
+ const url='http://127.0.0.1:'+server.address().port+'/';
+ await page.goto(url);
+ await page.evaluate(async()=>{
+  state.history=[{id:'legacy-test',date:'2026-12-08',type:'B',exercises:[{id:'pull',sets:[{w:null,r:12}]}]}];save();
+  await pulseBatch(await pulseDB(),[{id:'test-pulse',time:1760000000000,value:70}]);
+ });
+ await page.locator('#profileButton').click();
+ await page.locator('#newName').fill('Test A');
+ await page.locator('#newPassword').fill('short');
+ await page.getByRole('button',{name:'Создать профиль',exact:true}).click();
+ await page.getByText('Пароль должен содержать от 8 до 256 символов.',{exact:true}).first().waitFor();
+ await page.locator('#newPassword').fill('Test-Passphrase-A-123');
+ await page.getByRole('button',{name:'Создать профиль',exact:true}).click();
+ await page.getByRole('button',{name:'Выйти / сменить пользователя',exact:true}).waitFor({timeout:45000});
+ const first=await page.evaluate(()=>({id:activeProfile.id,count:state.history.length,encrypted:!localStorage.getItem(profilePrefix+activeProfile.id).includes('legacy-test')}));
+ assert.equal(first.count,1);assert.equal(first.encrypted,true);
+ assert.equal(await page.evaluate(async()=> (await readPulseRows()).length),1);
+ await page.getByRole('button',{name:'Выйти / сменить пользователя',exact:true}).click();
+ await page.locator('#newName').fill('Test A');await page.locator('#newPassword').fill('Test-Passphrase-B-123');
+ await page.getByRole('button',{name:'Создать профиль',exact:true}).click();
+ await page.getByText('Пользователь с таким именем уже существует.',{exact:false}).first().waitFor();
+ await page.locator('#newName').fill('Test B');await page.getByRole('button',{name:'Создать профиль',exact:true}).click();
+ await page.getByRole('button',{name:'Выйти / сменить пользователя',exact:true}).waitFor({timeout:45000});
+ assert.equal(await page.evaluate(()=>state.history.length),0);
+ assert.equal(await page.evaluate(async()=> (await readPulseRows()).length),0);
+ await page.evaluate(async()=>{state.history.push({id:'second-test',date:'2026-12-09',type:'A',exercises:[{id:'bench',sets:[{w:20,r:10}]}]});save();await profileSaveTail});
+ const second=await page.evaluate(()=>activeProfile.id);
+ await page.reload();await page.locator('#loginId').selectOption(first.id);await page.locator('#loginPassword').fill('wrong');
+ await page.getByRole('button',{name:'Войти',exact:true}).click();
+ await page.getByText('Неверный пароль или повреждён файл профиля.',{exact:true}).first().waitFor({timeout:45000});
+ await page.locator('#loginPassword').fill('Test-Passphrase-A-123');await page.getByRole('button',{name:'Войти',exact:true}).click();
+ await page.waitForFunction(()=>activeProfile?.name==='Test A');
+ assert.equal(await page.evaluate(()=>state.history[0].id),'legacy-test');
+ assert.equal(await page.evaluate(async()=> (await readPulseRows()).length),1);
+ await page.locator('#profileButton').click();
+ // Simulated GitHub Contents API: ensure encrypted payload and conflict detection.
+ let remote=null,remoteSha='test-sha-1';
+ await page.route('https://api.github.com/repos/**/contents/users/**',async route=>{
+  const req=route.request();const headers={'access-control-allow-origin':'*','access-control-allow-headers':'*','access-control-allow-methods':'GET,PUT,OPTIONS','content-type':'application/json'};
+  if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
+  if(req.method()==='GET')return route.fulfill({status:remote?200:404,headers,body:JSON.stringify(remote?{sha:remoteSha,encoding:'base64',content:Buffer.from(JSON.stringify(remote)).toString('base64')}:{} )});
+  const body=req.postDataJSON();remote=JSON.parse(Buffer.from(body.content,'base64').toString('utf8'));assert.equal(remote.format,'training-vault-v1');assert.ok(remote.box);assert.ok(!JSON.stringify(remote).includes('legacy-test'));
+  return route.fulfill({status:201,headers,body:JSON.stringify({content:{sha:remoteSha}})});
+ });
+ await page.locator('#cloudToken').fill('synthetic-token');await page.getByRole('button',{name:'Подключить запись и сохранить',exact:true}).click();
+ await page.getByText('Облачный файл создан.',{exact:true}).waitFor({timeout:45000});assert.equal(remote.id,first.id);
+ remoteSha='external-change';await page.getByRole('button',{name:'Сохранить сейчас',exact:true}).click();
+ await page.getByText('Облачная копия изменилась на другом устройстве.',{exact:false}).first().waitFor();
+ assert.equal(await page.evaluate(()=>state.history[0].id),'legacy-test');
+ await page.getByRole('button',{name:'Выйти / сменить пользователя',exact:true}).click();
+ await page.locator('#loginId').selectOption(second);await page.locator('#loginPassword').fill('Test-Passphrase-B-123');
+ await page.getByRole('button',{name:'Войти',exact:true}).click();await page.waitForFunction(()=>activeProfile?.name==='Test B');
+ assert.equal(await page.evaluate(()=>state.history[0].id),'second-test');
+ assert.equal(await page.evaluate(async()=> (await readPulseRows()).length),0);
+ assert.deepEqual(errors,[]);
+ console.log('PASS: actual browser registration, validation, password encryption, legacy migration, profile separation, reload/login, simulated GitHub upload/conflict.');
+}finally{await browser?.close();await new Promise(r=>server.close(r))}
