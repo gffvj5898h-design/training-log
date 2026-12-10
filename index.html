@@ -229,18 +229,23 @@ async function connectProfileCloud(){
 }
 function disconnectProfileCloud(){profileToken='';clearTimeout(profileTimer);profileStatus('Автоматическое сохранение в GitHub выключено. Локальные записи сохраняются.');if(tab==='profiles')render()}
 async function restoreCloudProfile(){
- if(!activeProfile||profileBusy||pulseBusy||profileCloudBusy)return;
+ if(!activeProfile||profileBlocked())return;
  if(!confirm('Заменить текущий журнал облачной копией? Сначала экспортируйте локальный журнал, если в нём есть новые данные. Пульс будет объединён без дубликатов.'))return;
- profileBusy=true;clearTimeout(profileTimer);profileToken='';
+ profileWorking(true,'Загрузка и проверка облачной копии…');clearTimeout(profileTimer);profileToken='';
+ const p=activeProfile,prior=clone(state);let committed=false;
  try{
-  const p=activeProfile,r=await readCloudProfile(p.id);if(!r)throw Error('Облачная копия не найдена.');
+  const r=await readCloudProfile(p.id);if(!r)throw Error('Облачная копия не найдена.');
   const data=await openProfileEnvelope(p,r.envelope);
-  state=clone(data.state);state.overrides??={};
-  if(Array.isArray(data.pulse))await importVaultPulse(data.pulse);
-  await persistProfileNow(p);
+  const next=clone(data.state);next.overrides??={};next.health??=[];
+  await profileSaveTail;
+  const envelope=await sealProfile(p,{name:p.name,state:next});await openProfileEnvelope(p,envelope);
+  localStorage.setItem(profilePrefix+p.id,JSON.stringify(envelope));state=next;committed=true;saveError=false;
   setProfileMeta({...profileMeta(p.id),remoteSha:r.sha});
-  profileStatus('Облачная копия восстановлена. Локальная история пульса объединена.');
- }catch(e){profileStatus('Ошибка: '+e.message)}finally{profileBusy=false;render();maybeImportShortcutPacket()}
+  let warning='';
+  if(Array.isArray(data.pulse))try{await importVaultPulse(data.pulse)}catch(e){warning=' Пульс перенесён не полностью: '+e.message+'. Повторный перенос безопасен.'}
+  profileStatus('Облачный журнал восстановлен.'+warning);
+ }catch(e){if(!committed)state=prior;profileStatus((committed?'Журнал сохранён, дополнительная операция не завершена: ':'Восстановление отменено: ')+e.message)}
+ finally{profileWorking(false);render();maybeImportShortcutPacket()}
 }
 async function persistProfileNow(p){await profileSaveTail;const env=await sealProfile(p,{name:p.name,state:clone(state)});localStorage.setItem(profilePrefix+p.id,JSON.stringify(env));saveError=false}
 function resetPulseScope(){const old=pulseDBPromise;pulseDBPromise=null;pulsePreview=null;if(old)old.then(db=>db.close()).catch(()=>{})}
@@ -578,8 +583,8 @@ async function appleExportStream(file){
 }
 async function pulseBatch(db,rows){
  if(!rows.length)return;
- const p=activeProfile;if(p){if(db.name!=='training-pulse-v1:'+p.id)throw Error('Профиль изменился.');const encrypted=[];for(let i=0;i<rows.length;i+=500)encrypted.push(...await Promise.all(rows.slice(i,i+500).map(r=>sealPulseRow(p,r))));rows=encrypted;}
- await new Promise((resolve,reject)=>{const tx=db.transaction('samples','readwrite'),store=tx.objectStore('samples');for(const r of rows)store.put(r);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('Не удалось сохранить измерения.'))});if(p)markProfileDirty();
+ const p=activeProfile;if(!p&&db.name!=='training-pulse-v1')throw Error('Профиль изменился.');if(p){if(db.name!=='training-pulse-v1:'+p.id)throw Error('Профиль изменился.');const encrypted=[];for(let i=0;i<rows.length;i+=500)encrypted.push(...await Promise.all(rows.slice(i,i+500).map(r=>sealPulseRow(p,r))));rows=encrypted;}
+ await new Promise((resolve,reject)=>{const tx=db.transaction('samples','readwrite'),store=tx.objectStore('samples');const timer=setTimeout(()=>{try{tx.abort()}catch{}reject(Error('Запись пульса не завершилась.'))},20000);tx.oncomplete=()=>{clearTimeout(timer);resolve()};tx.onerror=()=>{clearTimeout(timer);reject(tx.error||Error('Ошибка записи пульса.'))};tx.onabort=()=>{clearTimeout(timer);reject(tx.error||Error('Не удалось сохранить измерения.'))};try{for(const r of rows)store.put(r)}catch(e){clearTimeout(timer);try{tx.abort()}catch{}reject(e)}});if(p&&activeProfile===p)markProfileDirty();
 }
 async function importAppleExport(file){
  if(!file||pulseBusy)return;pulseBusy=true;let count=0,foundRoot=false,skipped=0;
