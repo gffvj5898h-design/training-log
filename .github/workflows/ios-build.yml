@@ -1,12 +1,6 @@
 name: iOS device IPA
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'ios/**'
-      - 'index.html'
-      - '.github/workflows/ios-build.yml'
 permissions:
   contents: read
 concurrency:
