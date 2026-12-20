@@ -6,6 +6,7 @@ import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 const load=async path=>({html:await readFile(path+'index.html'),worker:await readFile(path+'sw.js')});
 const previous=await load('.previous-web/'),current=await load('./');
+const release=current.html.toString().match(/name="training-version" content="(\d+)"/)[1];
 let app=previous,unavailable=false;
 const server=createServer((req,res)=>{
  const path=req.url.split('?')[0];
@@ -57,8 +58,8 @@ try{
   assert.equal(JSON.parse(before.pulse).length,1);
   const oldStore=await page.evaluate(()=>({...localStorage}));
   app=current;
-  await page.goto(url+'?v=21');
-  await page.locator('meta[name="training-version"][content="21"]').waitFor({state:'attached'});
+  await page.goto(url+'?v='+release);
+  await page.locator('meta[name="training-version"][content="'+release+'"]').waitFor({state:'attached'});
   assert.deepEqual(await page.evaluate(()=>({...localStorage})),oldStore);
   const login=async()=>{
    if(!locked)return;
@@ -77,18 +78,18 @@ try{
   assert.deepEqual(JSON.parse(updated.journal).history,JSON.parse(before.journal).history);
   unavailable=true;
   await page.goto(url);
-  await page.locator('meta[name="training-version"][content="21"]').waitFor({state:'attached'});
+  await page.locator('meta[name="training-version"][content="'+release+'"]').waitFor({state:'attached'});
   await login();
   assert.deepEqual(await snapshot(),updated);
   await context.close();
-  console.log('PASS: v20 -> v21 + offline reload, 35 sessions, settings, draft, pulse and health; encrypted profile = '+locked);
+  console.log('PASS: v20 -> v'+release+' + offline reload, 35 sessions, settings, draft, pulse and health; encrypted profile = '+locked);
  }
  unavailable=false;
  const bad=await browser.newPage({serviceWorkers:'block'});
  await bad.goto(url);
  for(const key of ['training-log-v1','training-profiles-v1']){
   await bad.evaluate(k=>{localStorage.clear();localStorage.setItem(k,'{broken')},key);
-  await bad.goto(url+'?v=21#journal=2024-01-02%7CA~pull%3A%2C5');
+  await bad.goto(url+'?v='+release+'#journal=2024-01-02%7CA~pull%3A%2C5');
   await bad.getByText('Не удалось прочитать данные').waitFor();
   assert.equal(await bad.evaluate(k=>localStorage.getItem(k),key),'{broken');
   await bad.goto(url);
