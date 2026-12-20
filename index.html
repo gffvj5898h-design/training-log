@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)"><meta name="apple-mobile-web-app-capable" content="yes"><title>Тренировки | Журнал</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><style>
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="training-version" content="21"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)"><meta name="apple-mobile-web-app-capable" content="yes"><title>Тренировки | Журнал</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><style>
 :root{color-scheme:dark;--bg:#101510;--panel:#1b231d;--line:#344036;--ink:#f2f5ee;--muted:#a6b1a6;--accent:#c6fa75}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,sans-serif}main{max-width:980px;margin:auto;padding:20px 16px 110px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}h1,h2,h3,p{margin:0}h1{font-size:30px;letter-spacing:-1.6px}h2{font-size:23px;margin:18px 0 10px;letter-spacing:-.7px}h3{font-size:17px}small,.muted{color:var(--muted)}.eyebrow{font-size:11px;letter-spacing:2px;color:var(--accent);font-weight:800}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px;margin:10px 0}.hero{background:linear-gradient(125deg,#d9ff99,#a6dc57);color:#18240e;border:0;padding:24px}.hero .muted{color:#375020}.hero h2{font-size:30px;margin:5px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}.stat{font-size:30px;font-weight:800;letter-spacing:-1px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.spread{justify-content:space-between}.stack{display:grid;gap:8px}button,input,select{font:inherit;border:1px solid var(--line);border-radius:11px;padding:10px 12px;color:var(--ink);background:#222e24;min-height:44px}button{cursor:pointer;font-weight:650}button.primary{background:var(--accent);color:#19260d;border:0}button.danger{color:#ffb6a8}button:disabled{opacity:.5}a{color:var(--accent)}input,select{min-width:0}label{display:grid;gap:4px;color:var(--muted);font-size:13px}.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}.nav{position:fixed;bottom:0;left:0;right:0;background:#141c15f5;backdrop-filter:blur(16px);border-top:1px solid var(--line);display:flex;justify-content:center;gap:4px;padding:8px 8px calc(8px + env(safe-area-inset-bottom))}.nav button{background:none;border:0;color:var(--muted);font-size:12px;flex:1;max-width:150px;display:grid;gap:2px;padding:8px 3px}.nav button span{font-size:21px}.nav button.active{color:var(--accent)}.item{padding:10px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.tag{border:1px solid var(--line);border-radius:20px;padding:3px 9px;color:var(--muted);font-size:12px}.photos{display:flex;gap:7px;margin:10px 0}.photos img{width:calc(50% - 4px);aspect-ratio:1.28;object-fit:contain;background:#fff;border-radius:12px}.set{display:grid;grid-template-columns:26px minmax(0,1fr) minmax(0,1fr) 42px;gap:6px;align-items:center;margin:6px 0}.set input{width:100%;padding:8px}.set button{padding:4px}.day{display:grid;grid-template-columns:55px 1fr auto;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.day strong{font-size:23px}.plot{width:100%;height:auto}.pill{font-size:12px;font-weight:700;color:#14210e;background:var(--accent);border-radius:20px;padding:4px 10px}.notice{border-left:3px solid var(--accent);padding:10px 12px;background:#232f20;border-radius:8px;margin:10px 0}details summary{cursor:pointer;font-weight:700;padding:5px 0}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:7px;border-bottom:1px solid var(--line)}.scroll{overflow:auto}.wide{width:100%}.empty{padding:20px;text-align:center;color:var(--muted)}@media(max-width:450px){.hero h2{font-size:26px}.stat{font-size:25px}main{padding-top:14px}.panel{padding:13px}}
 
 /* iPhone layout: safe areas, compact tab bar, touch targets */
@@ -107,7 +107,46 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 @media(max-width:359px){.hero-top{grid-template-columns:minmax(0,1fr) 48px}.hero-mark{width:48px;height:48px}.nav button .nav-label{font-size:9px}.week-dot{width:25px;height:25px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 
-.catalog-group summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px}.catalog-exercise{padding:16px 0;border-top:1px solid var(--line);margin-top:8px}.catalog-exercise h3{flex:1;min-width:140px}.catalog-exercise .photos{margin-top:10px}.catalog-exercise .tag{font-size:11px}.profile-password{display:flex;gap:6px;align-items:center}.profile-password input{flex:1;min-width:0;width:100%;font-size:16px}.profile-password button{font-size:12px;flex-shrink:0}.profile-feedback{font-size:14px;overflow-wrap:anywhere;min-height:20px}.profile-feedback:not(:empty){border-left:3px solid var(--accent);padding:8px 10px;background:var(--panel)}[aria-invalid=true]{outline:2px solid #ef6464}form.panel input,form.panel select{font-size:16px}button[data-profile-action]:disabled{opacity:.5}</style></head><body><main><header><div><div class="eyebrow">ЛИЧНАЯ АКТИВНОСТЬ</div><h1>Тренировки</h1></div><div class="stack" style="align-items:end"><div class="tag" id="clock"></div><button id="profileButton" onclick="go('profiles')" style="font-size:13px;max-width:160px;overflow:hidden;text-overflow:ellipsis">Профили</button></div></header><div id="app"></div></main><nav class="nav" id="nav"></nav><script>
+.catalog-group summary{cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px}.catalog-exercise{padding:16px 0;border-top:1px solid var(--line);margin-top:8px}.catalog-exercise h3{flex:1;min-width:140px}.catalog-exercise .photos{margin-top:10px}.catalog-exercise .tag{font-size:11px}.profile-password{display:flex;gap:6px;align-items:center}.profile-password input{flex:1;min-width:0;width:100%;font-size:16px}.profile-password button{font-size:12px;flex-shrink:0}.profile-feedback{font-size:14px;overflow-wrap:anywhere;min-height:20px}.profile-feedback:not(:empty){border-left:3px solid var(--accent);padding:8px 10px;background:var(--panel)}[aria-invalid=true]{outline:2px solid #ef6464}form.panel input,form.panel select{font-size:16px}button[data-profile-action]:disabled{opacity:.5}.quick textarea{width:100%;display:block;padding:12px;font:inherit;line-height:1.55;resize:vertical}
+.quick button:disabled{opacity:.5}
+#quickPreview,.insights{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.quick small,.insights small{display:block}
+.insights select{font-size:16px;width:100%;max-width:100%;min-width:0}
+.stat-tabs{display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--control);border-radius:16px}
+.stat-tabs button{font-size:13px;flex:1 1 auto;padding:5px 7px;line-height:1.2;color:var(--muted)}
+.stat-tabs button[aria-pressed=true]{background:var(--panel);color:var(--ink);box-shadow:0 1px 5px #0001}
+.latest{font-size:clamp(26px,7vw,34px);line-height:1.2;letter-spacing:-.7px}
+.change{color:var(--accent);font-size:15px}
+.trend{display:block;width:100%;font-size:11px;fill:var(--muted)}
+.insights summary{cursor:pointer;padding:10px 0;color:var(--accent)}
+.muscle{display:grid;grid-template-columns:104px 1fr 32px;gap:10px;align-items:center;font-size:14px}
+.muscle div,.muscle i{border-radius:6px;display:block;height:8px;background:var(--control)}
+.muscle i{background:var(--green)}
+.muscle b{text-align:right}
+
+.prior{font-size:14px;overflow-wrap:anywhere;padding:10px 12px;border-radius:12px;background:var(--control);margin:8px 0}
+.body-map{display:block;width:100%;max-width:380px;margin:6px auto 0}
+.map-key,.muscle-link{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.map-key{font-size:13px;color:var(--muted)}
+.map-key i{flex:1;background:linear-gradient(to right,#394859,#4873a0,#54bdd2,#c6fa75);height:7px;border-radius:4px}
+.muscle-link,button.muscle{width:100%;text-align:left;padding:8px;font-size:14px}
+.muscle-link{background:transparent;padding:10px 0;border-bottom:1px solid var(--line);border-radius:0}
+.muscle-link b{color:var(--accent);white-space:nowrap}
+button.muscle[aria-pressed=true]{border:1px solid var(--accent)}
+button.muscle div{background:var(--line)}
+.goal-fields,.compare-pair{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.goal-fields input,#muscleBox select,.compare-pair input{min-width:0;width:100%;font-size:16px}
+.weight-hint{margin:6px 0;color:var(--accent);font-weight:600}
+.compare-pair{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.compare-pair input{font-size:12px;padding:8px 3px}
+.compare-pair .frame{overflow:hidden;aspect-ratio:3/5;display:block;background:var(--control);border-radius:10px}
+.compare-pair img{width:100%;height:100%;object-fit:contain}
+#comparePanel summary,.panel details summary{cursor:pointer;padding:7px 0;font-weight:600}
+.run-list{max-height:300px;overflow:auto}
+.run-pick{display:flex;align-items:center;gap:12px;padding:12px 0;color:var(--ink);font-size:15px;border-bottom:1px solid var(--line)}
+.run-pick input{width:22px;height:22px;flex-shrink:0;accent-color:var(--accent)}
+#runPanel input[type=file]{min-width:0;width:100%}
+</style></head><body><main><header><div><div class="eyebrow">ЛИЧНАЯ АКТИВНОСТЬ · V21</div><h1>Тренировки</h1></div><div class="stack" style="align-items:end"><div class="tag" id="clock"></div><button id="profileButton" onclick="go('profiles')" style="font-size:13px;max-width:160px;overflow:hidden;text-overflow:ellipsis">Профили</button></div></header><div id="app"></div></main><nav class="nav" id="nav"></nav><script>
 const E={"run": ["Беговая дорожка", "Кардио", "Running_Treadmill", "Начинай с лёгкого темпа; не держись за поручни. Записывай дистанцию, скорость и наклон.", "run"], "bench": ["Жим штанги лёжа", "Грудь", "Barbell_Bench_Press_-_Medium_Grip", "Лопатки сведены, стопы устойчивы; опускай гриф подконтрольно. Используй страховку.", "kg"], "fly": ["Сведения в тренажёре", "Грудь", "Butterfly", "Локти слегка согнуты; не уводи плечи чрезмерно назад.", "kg"], "dips": ["Брусья", "Грудь / трицепс", "Dips_-_Chest_Version", "Опускайся до комфортной глубины; не проваливай плечи.", "bw"], "legext": ["Разгибание ног", "Квадрицепс", "Leg_Extensions", "Совмести ось тренажёра с коленом; разгибай плавно.", "kg"], "legext2": ["Разгибание ног вперёд (как в журнале)", "Ноги", "Leg_Extensions", "Тип тренажёра не уточнён; фото показывает обычное разгибание ног.", "kg"], "rdl": ["Румынская / мёртвая тяга с гантелями", "Задняя поверхность бедра", "Stiff-Legged_Dumbbell_Deadlift", "Отводи таз назад, держи спину нейтрально и гантели близко к ногам. Фото — аналог тяги на почти прямых ногах.", "kg"], "bulgarian": ["Болгарские выпады", "Ноги", "Split_Squat_with_Dumbbells", "Задняя стопа на опоре; переднее колено движется по линии стопы. Фото с гантелями.", "kg"], "lunges": ["Выпады с гантелями", "Ноги", "Dumbbell_Lunges", "Шагай контролируемо, не заваливай колено внутрь.", "kg"], "calf": ["Подъёмы на носки", "Икры", "Standing_Calf_Raises", "Поднимайся и опускайся плавно, без раскачки.", "kg"], "abs": ["Скручивания с мячом", "Корпус", "Crunches", "Не тяни шею; выдыхай при скручивании. Фото показывает базовую технику без мяча.", "kg"], "pull": ["Подтягивания", "Спина", "Pullups", "Начинай с контролируемого виса; не раскачивайся.", "bw"], "row": ["Тяга лёжа на животе", "Спина", "Dumbbell_Incline_Row", "Грудь на опоре, тяни локти назад, не поднимай плечи. Фото — аналог движения.", "kg"], "pullover": ["Пуловер с гантелью", "Спина / грудь", "Bent-Arm_Dumbbell_Pullover", "Держи рёбра под контролем; амплитуда без боли в плечах.", "kg"], "curl": ["Подъём гантелей на бицепс", "Бицепс", "Dumbbell_Bicep_Curl", "Локти неподвижны, не раскачивай корпус.", "kg"], "barcurl": ["Подъём штанги на бицепс", "Бицепс", "Barbell_Curl", "Не отклоняй корпус; опускай штангу подконтрольно.", "kg"], "wrist": ["Сгибание кистей со штангой", "Предплечья", "Palms-Up_Barbell_Wrist_Curl_Over_A_Bench", "Предплечья на опоре; движение только в кистях.", "kg"], "lateral": ["Махи гантелями в стороны", "Плечи", "Side_Lateral_Raise", "Поднимай руки в комфортной амплитуде без рывка.", "kg"], "rear": ["Разведения в наклоне", "Задняя дельта", "Seated_Bent-Over_Rear_Delt_Raise", "Стабилизируй корпус и разводи руки без рывка.", "kg"], "plank": ["Планка", "Корпус", "Plank", "Держи корпус прямым, дыши спокойно.", "sec"], "goblet": ["Приседание с гантелью", "Ноги", "Goblet_Squat", "Держи гантель у груди; приседай до комфортной глубины.", "kg"], "legcurl": ["Сгибание ног в тренажёре", "Задняя поверхность бедра", "Lying_Leg_Curls", "Не отрывай таз от опоры; движение плавное.", "kg"]};
 E.legraise=["Подъём ног на брусьях","Корпус","","Поднимай ноги контролируемо, без раскачки.","bw"];
 E.legraise[2]='Knee_Hip_Raise_On_Parallel_Bars';
@@ -117,14 +156,38 @@ const initial=[];
 const P={"A": [["run", null, null, 1], ["bench", 60, 8, 3], ["fly", 47, 12, 3], ["dips", 0, 10, 3], ["legext", 26, 12, 3], ["bulgarian", 0, 10, 3], ["lateral", 3, 12, 3], ["abs", 3, 20, 3]], "B": [["run", null, null, 1], ["pull", 0, 6, 4], ["row", 30, 10, 3], ["pullover", 24.5, 10, 3], ["barcurl", 20, 10, 3], ["rear", 3, 12, 3], ["plank", 0, 40, 3], ["run", null, null, 1]], "C": [["run", null, null, 1], ["goblet", 10, 12, 3], ["rdl", 12, 12, 3], ["lunges", 5, 10, 3], ["legcurl", null, 12, 3], ["calf", 20, 20, 3], ["bench", 50, 10, 3], ["pull", 0, 5, 3], ["run", null, null, 1]]};
 const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), clone=x=>JSON.parse(JSON.stringify(x));
 const key='training-log-v1', today=()=>localDate(new Date()), localDate=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`, parse=d=>new Date(d+'T12:00:00'), add=(d,n)=>{let x=parse(d);x.setDate(x.getDate()+n);return localDate(x)}, fmt=d=>parse(d).toLocaleDateString('ru-RU',{day:'numeric',month:'long'}), names={A:'Грудь · ноги · плечи',B:'Спина · бицепс',C:'Ноги · верх тела'}, uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-let state;try{state=JSON.parse(localStorage.getItem(key))}catch{};if(!state||!Array.isArray(state.history))state={history:clone(initial),settings:{days:[1,3,6],time:'18:30',start:'2026-12-05'},overrides:{},draft:null};state.overrides??={};state.settings??={days:[1,3,6],time:'18:30',start:'2026-12-05'};let tab='home', metric='bench', query='', timerEnd=0, saveError=false;
+// Loading a journal is read-only. Malformed storage must never become a blank journal.
+let startupIssue=null,state;
+function readStored(name,accept){
+ let raw=null;
+ try{
+  raw=localStorage.getItem(name);
+  if(raw==null)return null;
+  const data=JSON.parse(raw);
+  if(accept(data))return data;
+ }catch{}
+ startupIssue={name,raw};
+ return null;
+}
+const storedProfiles=readStored('training-profiles-v1',items=>Array.isArray(items)&&items.every(p=>p&&validProfileId(p.id)&&typeof p.name==='string'));
+if(!startupIssue&&!storedProfiles?.length)state=readStored(key,x=>x&&Array.isArray(x.history));
+function storageWarning(){
+ const canExport=startupIssue.raw!==null;
+ $('#profileButton').disabled=true;
+ $('#app').innerHTML=card('Не удалось прочитать данные',
+  '<p>Запись приостановлена. Содержимое хранилища не изменено. Не очищай данные браузера.</p>'+
+  (canExport?'<p class="muted">Исходная запись может содержать личные данные. Сохрани файл в защищённом месте.</p>'+
+   btn('Сохранить исходную запись',"download('training-recovery.txt',startupIssue.raw,'text/plain')",'wide'):'')+
+  btn('Повторить открытие','location.reload()','primary wide'));
+}
+if(!state||!Array.isArray(state.history))state={history:clone(initial),settings:{days:[1,3,6],time:'18:30',start:'2026-12-05'},overrides:{},draft:null};state.overrides??={};state.settings??={days:[1,3,6],time:'18:30',start:'2026-12-05'};let tab='home', metric='bench', query='', timerEnd=0, saveError=false;
 
 /* Password-unlocked per-user vaults. The repository receives encrypted files only. */
 const profileIndexKey='training-profiles-v1',profilePrefix='training-vault-v1:',profileRepo='gffvj5898h-design/training-log',profileBranch='main';
 function profileList(){try{const a=JSON.parse(localStorage.getItem(profileIndexKey)||'[]');return Array.isArray(a)?a.filter(x=>x&&validProfileId(x.id)&&typeof x.name==='string'):[]}catch{return []}}
 function validProfileId(id){return typeof id==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id)}
 function emptyProfileState(){return {history:[],settings:{days:[1,3,6],time:'18:30',start:today()},overrides:{},draft:null,health:[]}}
-let activeProfile=null,profilesLocked=profileList().length>0,profileBusy=false,profileSaveTail=Promise.resolve(),profileToken='',profileTimer=null,profileCloudBusy=false,profileRevision=0,profileCloudStatus='';
+let activeProfile=null,profilesLocked=!!startupIssue||profileList().length>0,profileBusy=false,profileSaveTail=Promise.resolve(),profileToken='',profileTimer=null,profileCloudBusy=false,profileRevision=0,profileCloudStatus='';
 if(profilesLocked)state=emptyProfileState();
 function profileMeta(id){return profileList().find(x=>x.id===id)}
 function setProfileMeta(meta){const a=profileList().filter(x=>x.id!==meta.id);a.push(meta);localStorage.setItem(profileIndexKey,JSON.stringify(a))}
@@ -250,7 +313,7 @@ async function restoreCloudProfile(){
 }
 async function persistProfileNow(p){await profileSaveTail;const env=await sealProfile(p,{name:p.name,state:clone(state)});localStorage.setItem(profilePrefix+p.id,JSON.stringify(env));saveError=false}
 function resetPulseScope(){const old=pulseDBPromise;pulseDBPromise=null;pulsePreview=null;if(old)old.then(db=>db.close()).catch(()=>{})}
-function applyUnlockedProfile(p,data){nativeHealthMessage='';shortcutStatusText='';activeProfile=p;profilesLocked=false;state=clone(data.state);state.overrides??={};state.health??=[];profileRevision=0;profileToken='';profileCloudStatus='';profileSaveTail=Promise.resolve();saveError=false;resetPulseScope();query='';catalogGroup='all';catalogFilter='all';metric='bench';timerEnd=0;tab='home';if(nativeHealth)setTimeout(()=>window.trainingHealthAutoSync(),1000)}
+function applyUnlockedProfile(p,data){nativeHealthMessage='';shortcutStatusText='';activeProfile=p;profilesLocked=false;state=clone(data.state);state.overrides??={};state.health??=[];profileRevision=0;profileToken='';profileCloudStatus='';profileSaveTail=Promise.resolve();saveError=false;resetPulseScope();query='';catalogGroup='all';catalogFilter='all';metric='bench';progressKey='';progressWeight=undefined;muscleDays=7;focusMuscle="";resetRunPreview();timerEnd=0;tab='home';if(nativeHealth)setTimeout(()=>window.trainingHealthAutoSync(),1000)}
 function enterProfileJournal(){if(location.hash.startsWith('#journal=')&&confirm('Импортировать тренировочный журнал из открытой ссылки в профиль «'+activeProfile.name+'»?'))importPrivateJournal();else if(location.hash.startsWith('#journal='))window.history.replaceState(null,'',location.pathname+location.search)}
 
 function profileField(id){return $('#'+id)}
@@ -381,7 +444,7 @@ async function lockTrainingProfile(){
  try{
   await persistProfileNow(activeProfile);
   if(profileToken){try{await syncProfileCloud()}catch(e){if(!confirm('Облачная запись не завершена. Выйти, сохранив данные только на устройстве?'))return}}
-  clearTimeout(profileTimer);profileToken='';activeProfile=null;profilesLocked=true;state=emptyProfileState();resetPulseScope();shortcutStatusText='';query='';timerEnd=0;tab='profiles';profileCloudStatus='Профиль закрыт.';
+  clearTimeout(profileTimer);profileToken='';activeProfile=null;profilesLocked=true;resetRunPreview();state=emptyProfileState();resetPulseScope();shortcutStatusText='';query='';timerEnd=0;tab='profiles';profileCloudStatus='Профиль закрыт.';
  }catch(e){profileStatus('Выход отменён: '+e.message)}finally{profileWorking(false);render();maybeImportShortcutPacket()}
 }
 function refreshProfileHeader(){const b=$('#profileButton');if(b)b.textContent=activeProfile?activeProfile.name:profilesLocked?'Вход':'Профили'}
@@ -393,8 +456,401 @@ const complete=d=>state.history.some(x=>x.date===d);const next=()=>schedule().fi
 function card(title,body){return `<section class="panel"><h3>${title}</h3>${body}</section>`}function btn(text,code,cls=''){return `<button class="${cls}" onclick="${code}">${text}</button>`}function go(t){if(profileBusy){profileStatus('Операция с профилем выполняется.');return}tab=t;render();window.scrollTo(0,0)}function photo(id){let e=E[id];if(!e[2])return '<p class="muted">'+esc(e[3])+'</p>';let base='https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/'+encodeURIComponent(e[2])+'/';return `<div class="photos">${[0,1].map((n)=>`<img loading="lazy" src="${base+n}.jpg" alt="${esc(e[0])}: ${n?'конечная':'начальная'} позиция" onerror="this.onerror=null;this.src=fallback('${id}',${n})">`).join('')}</div><small>${esc(e[3])} · <a href="https://yuhonas.github.io/free-exercise-db/" target="_blank" rel="noopener">Источник фото</a></small>`}
 function fallback(id,n){let label=E[id][0];let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="360" height="280" viewBox="0 0 360 280"><rect width="360" height="280" fill="#eef1ec"/><rect x="40" y="60" width="280" height="130" rx="12" fill="#dce4d9"/><path d="M142 130h76m-38-38v76" stroke="#62725b" stroke-width="8" stroke-linecap="round"/><text x="180" y="215" text-anchor="middle" font-size="14" fill="#28382c">Фото недоступно офлайн</text><text x="180" y="238" text-anchor="middle" font-size="11" fill="#28382c">${esc(label)}</text></svg>`;return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
 function setText(e){return e.sets.map(s=>E[e.id][4]==='run'?`${s.w??'—'} км · ${s.r==null?'—':Number(s.r.toFixed(2))} км/ч${s.incline==null?'':' · наклон '+s.incline}`:E[e.id][4]==='sec'?`${s.r??'—'} с`:E[e.id][4]==='duration'?`${s.r??'—'} мин${s.w==null?'':' · уровень '+s.w}`:`${s.w==null?'—':s.w+' кг'} × ${s.r??'—'}`).join(' / ')}
-function values(id){return state.history.slice().sort((a,b)=>a.date.localeCompare(b.date)).flatMap(h=>{let sets=h.exercises.filter(e=>e.id===id).flatMap(e=>e.sets),mode=E[id][4];let nums=sets.map(s=>mode==='kg'?(s.w!=null&&s.r!=null?(id==='bench'&&s.r<=15?s.w*(1+s.r/30):id==='bench'?null:s.w):null):s.r).filter(Number.isFinite);return nums.length?[{d:h.date,v:Math.max(...nums)}]:[]})}
-function chart(id){let pts=values(id);if(!pts.length)return '<p class="empty">Недостаточно данных</p>';let max=Math.max(...pts.map(x=>x.v)), min=Math.min(...pts.map(x=>x.v)), low=Math.max(0,min-(max-min||max)*.2),high=max+(max-min||max)*.15||1;let xy=pts.map((p,i)=>[40+(pts.length===1?150:i/(pts.length-1)*280),155-(p.v-low)/(high-low)*125]);let line=xy.map((p,i)=>(i?'L':'M')+p.join(',')).join(' ');return `<svg class="plot" viewBox="0 0 360 190" role="img" aria-label="График прогресса"><g stroke="var(--line)">${[30,72,114,155].map(y=>`<path d="M35 ${y}H330"/>`).join('')}</g><path d="${line}" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round"/>${xy.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="var(--accent)"/>`).join('')}<g fill="var(--muted)" font-size="10"><text x="3" y="34">${high.toFixed(0)}</text><text x="3" y="157">${low.toFixed(0)}</text><text x="35" y="180">${pts[0].d.slice(5)}</text><text x="330" y="180" text-anchor="end">${pts.at(-1).d.slice(5)}</text></g></svg><div class="row spread"><span class="muted">${E[id][4]==='kg'?(id==='bench'?'Расчётный 1ПМ, кг':'Макс. вес, кг'):E[id][4]==='run'?'Скорость, км/ч':E[id][4]==='sec'?'Секунды':'Повторения за подход'}</span><b>${pts.at(-1).v.toFixed(1)}</b></div>`}
+let progressKey='',progressWeight=undefined,muscleDays=7;
+const numText=(value,digits=2)=>value.toLocaleString('ru-RU',{maximumFractionDigits:digits});
+function sessionsFor(id){
+ return state.history.slice().sort((a,b)=>a.date.localeCompare(b.date))
+  .map(h=>({d:h.date,sets:h.exercises.filter(e=>e.id===id).flatMap(e=>e.sets)})).filter(p=>p.sets.length);
+}
+function availableStats(id){
+ switch(E[id][4]){
+  case 'run':return {distance:['Дистанция','км'],speed:['Скорость в журнале','км/ч'],time:['Расчётное время','мин']};
+  case 'duration':return {sum:['Время','мин']};
+  case 'sec':return {sum:['Общее время','с'],peak:['Лучший подход','с']};
+  case 'bw':return {sum:['Повторы','раз'],peak:['Лучший подход','раз'],count:['Подходы','подх.']};
+  default:return {volume:['Объём','кг'],sum:['Повторы','раз'],weight:['Макс. вес','кг'],...(id==='bench'?{max:['1ПМ','кг']}:{})};
+ }
+}
+function series(sessions,kind,weight=null){
+ const pts=[];
+ for(const {d,sets} of sessions){
+  const valid=sets.filter(s=>weight===null||s.w===weight);
+  if(!valid.length)continue;
+  const numbers=valid.map(s=>{
+   switch(kind){
+    case 'distance':return s.w;
+    case 'time':return s.w>0&&s.r>0?60*s.w/s.r:null;
+    case 'volume':return s.w!=null&&s.r>0?s.w*s.r:null;
+    case 'weight':return s.r>0?s.w:null;
+    case 'max':return s.r>0&&s.r<=15&&s.w!=null?s.w*(1+s.r/30):null;
+    case 'count':return s.r>0?1:null;
+    default:return s.r;
+   }
+  }).filter(Number.isFinite);
+  if(!numbers.length||(['time','distance','volume'].includes(kind)&&numbers.length!==valid.length))continue;
+  const v=['weight','max','peak','speed'].includes(kind)?Math.max(...numbers):numbers.reduce((a,b)=>a+b,0);
+  pts.push({d,v});
+ }
+ return pts;
+}
+// Keep the home screen records independent of the selected progress filters.
+function values(id){
+ return series(sessionsFor(id),id==='bench'?'max':E[id][4]==='run'?'speed':E[id][4]==='kg'?'weight':'peak');
+}
+function progressChart(pts,label,unit){
+ if(!pts.length)return '<p class="muted">Нет полных данных для этого показателя.</p>';
+ const last=pts.at(-1),prev=pts.at(-2);
+ const date=d=>parse(d).toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit',year:'2-digit'});
+ let delta='';
+ if(prev){
+  const diff=last.v-prev.v;
+  const sign=diff>0?'+':'';
+  delta='<b class="change">'+sign+numText(diff)+' '+unit+(prev.v>0?' · '+sign+numText(100*diff/prev.v,1)+'%':'')+'</b>';
+ }
+ const visible=pts.slice(-20);
+ const hi=Math.max(...visible.map(p=>p.v)),lo=Math.min(...visible.map(p=>p.v));
+ const pad=(hi-lo||hi||1)*0.18,min=Math.max(0,lo-pad),max=hi+pad;
+ const xy=visible.map((p,i)=>[48+(visible.length===1?138:274*i/(visible.length-1)),128-110*(p.v-min)/(max-min)]);
+ const svg=visible.length<2?'':'<svg role="img" aria-label="'+label+' за последние тренировки" viewBox="0 0 336 164" class="trend">'+
+  [0,0.5,1].map(t=>'<path stroke="var(--line)" d="M47 '+(18+110*t)+' h278"/><text x="0" y="'+(22+110*t)+'">'+numText(max-(max-min)*t,1)+'</text>').join('')+
+  '<polyline points="'+xy.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="var(--accent)" stroke-width="2.5"/>'+
+  xy.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="var(--accent)"/>').join('')+
+  '<text x="45" y="156">'+date(visible[0].d)+'</text><text x="325" y="156" text-anchor="end">'+date(last.d)+'</text></svg>';
+ return '<div class="row spread"><strong class="latest">'+numText(last.v)+' '+unit+'</strong>'+delta+'</div>'+
+ '<small>'+date(last.d)+(prev?' · ранее '+numText(prev.v)+' '+unit+' за '+date(prev.d):' · первая запись')+'</small>'+svg+
+ (pts.length>20?'<small>На графике последние 20 тренировок.</small>':'')+
+ '<details><summary>История · '+pts.length+'</summary>'+pts.slice().reverse().map(p=>'<div class="row spread item"><span>'+date(p.d)+'</span><b>'+numText(p.v)+' '+unit+'</b></div>').join('')+'</details>';
+}
+let focusMuscle='';
+const bodyOutline='M0 5 Q15 5 15 21 L15 24 Q18 22 17 28 L14 33 L10 39 L10 47 Q12 51 27 55 Q44 56 48 69 L51 87 Q59 103 58 110 Q66 120 67 132 L73 150 L79 158 L80 171 L76 173 L71 167 L68 158 L65 162 L64 151 L54 134 L45 115 L36 94 L29 115 L27 134 Q40 159 37 189 L31 226 Q35 244 31 263 L24 295 L28 307 L34 314 Q35 319 29 319 L12 318 L10 310 L12 291 L8 254 L10 230 L6 210 L0 174';
+const muscleShapes={
+ 'Плечи':['M26 56 Q46 54 48 77 Q39 71 27 69 L20 61Z','M21 57 Q45 51 48 77 Q36 78 24 68Z'],
+ 'Грудь':['M1 63 Q15 55 27 68 L37 79 Q36 92 18 94 Q5 95 1 89Z'],
+ 'Бицепс':['M38 77 Q54 81 53 107 Q41 105 38 90Z'],
+ 'Трицепс':[null,'M36 80 L48 78 Q57 96 53 109 L47 105 L40 96Z'],
+ 'Предплечья':Array(2).fill('M47 111 L56 109 Q64 117 67 138 L71 149 L65 151 Q53 137 47 111Z'),
+ 'Пресс':[['M2 96 L15 96 L14 106 L2 107Z','M2 109 L14 108 L13 119 L2 119Z','M2 121 L13 121 Q11 143 2 148Z','M19 97 L31 94 Q24 117 25 133 L14 141Z'].join(' ')],
+ 'Спина':[null,'M1 43 L9 46 L23 57 L18 64 L2 84Z M2 87 L20 65 L35 80 Q34 103 20 115 L7 130 L2 126Z M9 134 L24 115 L25 134 L16 140Z'],
+ 'Ягодицы':[null,'M1 145 Q24 128 31 145 L36 165 Q27 178 4 169 L1 161Z'],
+ 'Ноги':['M3 158 L26 138 Q40 162 34 195 L28 219 L22 210 L25 170 L19 195 L15 219 L10 211Z M2 155 L13 148 L6 180Z',
+ 'M6 173 Q24 180 36 168 Q36 199 28 221 L21 211 L17 184 L16 213 L12 220Z'],
+ 'Икры':[null,'M12 234 Q20 231 21 242 L23 234 Q37 240 25 274 L20 280 L11 261Z']
+};
+function groupStats(){
+ const end=today(),start=add(end,1-muscleDays);
+ const counts=Object.fromEntries(groupOrder.filter(g=>g!=='Кардио').map(g=>[g,0]));
+ const detail={};
+ for(const h of state.history){
+  if(h.date<start||h.date>end)continue;
+  for(const e of h.exercises){
+   const g=exerciseGroup(e.id),n=e.sets.filter(s=>s.r>0).length;
+   if(!Object.hasOwn(counts,g)||!n)continue;
+   counts[g]+=n;
+   const byExercise=detail[g]??={};
+   const row=byExercise[e.id]??={n:0,last:h.date};
+   row.n+=n;
+   if(h.date>row.last)row.last=h.date;
+  }
+ }
+ return {start,end,counts,detail};
+}
+function muscleFigure(counts,selected){
+ const peak=Math.max(1,...Object.values(counts));
+ const color=n=>n===0?'#394859':n/peak<.35?'#4873a0':n/peak<.7?'#54bdd2':'#c6fa75';
+ const pair=d=>'<path d="'+d+'"/><path transform="scale(-1 1)" d="'+d+'"/>';
+ function figure(i){
+  let out='<g transform="translate('+(i?248:84)+' 2)"><g fill="#243344" stroke="#243344" stroke-width="1">'+pair(bodyOutline+'Z')+'</g>';
+  for(const [name,paths] of Object.entries(muscleShapes)){
+   if(!paths[i])continue;
+   out+='<g data-muscle="'+name+'" onclick="chooseMuscle(this.dataset.muscle)" fill="'+color(counts[name])+'" stroke="'+(name===selected?'#fff':'#101b28')+'" stroke-width="'+(name===selected?2:1)+'" style="cursor:pointer"><title>'+name+' · '+counts[name]+'</title>'+pair(paths[i])+'</g>';
+  }
+  return out+'<text x="0" y="338" font-size="12" text-anchor="middle" fill="#b9c9d8">'+(i?'Сзади':'Спереди')+'</text></g>';
+ }
+ return '<svg viewBox="0 0 332 352" xmlns="http://www.w3.org/2000/svg" class="body-map" role="img" aria-label="Схема прямой нагрузки, выбор группы также доступен под рисунком"><rect width="332" height="352" rx="18" fill="#111c28"/>'+figure(0)+figure(1)+'</svg>';
+}
+function chooseMuscle(name){
+ if(!Object.hasOwn(muscleShapes,name))return;
+ focusMuscle=name;
+ const root=$('#muscleBox');
+ if(root)root.innerHTML=muscleReportContent();
+}
+function seeExercise(id){
+ if(!Object.hasOwn(E,id))return;
+ metric=id;progressWeight=undefined;progressKey='';go('progress');
+}
+function muscleReport(){return '<section id="muscleBox" class="panel stack">'+muscleReportContent()+'</section>'}
+function muscleReportContent(){
+ const {start,end,counts,detail}=groupStats();
+ const sorted=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+ const selected=focusMuscle||sorted[0][0];
+ const missing=sorted.filter(([,v])=>!v).map(([g])=>g.toLowerCase());
+ const items=Object.entries(detail[selected]||{}).map(([id,row])=>'<button class="muscle-link" onclick="seeExercise(\''+id+'\')"><span>'+esc(E[id][0])+'<br><small>Последний раз '+fmt(row.last)+'</small></span><b>'+row.n+' ›</b></button>').join('');
+ return '<div class="row spread"><h3>Подходы по группам</h3>'+
+ '<select aria-label="Период нагрузки" style="width:auto" onchange="muscleDays=Number(this.value);this.parentElement.parentElement.innerHTML=muscleReportContent()">'+
+ [7,28].map(n=>'<option value="'+n+'" '+(n===muscleDays?'selected':'')+'>'+n+' дней</option>').join('')+'</select></div>'+
+ '<small>'+fmt(start)+' — '+fmt(end)+' · одна основная группа на упражнение, включая разминку. Цвет показывает число подходов относительно других групп за период.</small>'+
+ muscleFigure(counts,selected)+'<div class="map-key"><span>0</span><i></i><span>'+sorted[0][1]+' макс.</span></div>'+
+ '<label>Группа на схеме<select onchange="chooseMuscle(this.value)">'+sorted.map(([name,total])=>'<option '+(name===selected?'selected':'')+' value="'+name+'">'+name+' · '+total+'</option>').join('')+'</select></label>'+
+ '<div aria-live="polite">'+(items||'<p class="muted">Нет записанных подходов за период.</p>')+'</div>'+
+ (sorted[0][1]?sorted.filter(([,v])=>v).map(([g,v])=>'<button class="muscle" aria-pressed="'+(g===selected)+'" onclick="chooseMuscle(\''+g+'\')"><span>'+g+'</span><div><i style="width:'+100*v/sorted[0][1]+'%"></i></div><b>'+v+'</b></button>').join('')+
+ (missing.length?'<p class="muted">Без прямых подходов в журнале — '+missing.join(', ')+'.</p>':''):'<p class="muted">За этот период силовых подходов нет.</p>');
+}
+// Suggested weights are optional and never recorded as completed sets.
+function weightPlan(id,before=add(today(),1),omit=''){
+ if(E[id][4]!=='kg')return null;
+ const inputs=state.settings.lifting?.[id]||{};
+ const valid=(n,min,max,integer=false)=>Number.isFinite(n)&&n>=min&&n<=max&&(!integer||Number.isInteger(n));
+ const goal=valid(inputs.goal,1,50,true)?inputs.goal:12;
+ const count=valid(inputs.count,2,10,true)?inputs.count:3;
+ const step=valid(inputs.step,.1,20)?inputs.step:2.5;
+ const rows=state.history.filter(h=>h.id!==omit&&h.date<before&&h.date<=today()&&h.exercises.some(e=>e.id===id))
+  .sort((a,b)=>b.date.localeCompare(a.date)).slice(0,2).map(h=>{
+   const exercises=h.exercises.filter(e=>e.id===id);
+   if(exercises.length!==1)return null;
+   const sets=exercises[0].sets;
+   if(sets.some(s=>!(s.w>0&&Number.isInteger(s.r)&&s.r>0)))return null;
+   const weight=Math.max(...sets.map(s=>s.w));
+   const reps=sets.filter(s=>s.w===weight).map(s=>s.r);
+   if(reps.length<count)return null;
+   return {date:h.date,weight,reps,note:exercises[0].note||''};
+  });
+ const [last,previous]=rows;
+ const config={goal,count,step};
+ if(!last)return {...config,reason:'В последней записи нужны полные подходы с одним рабочим весом. Подсказка учитывает только самый большой вес.'};
+ const passed=previous&&last.date!==previous.date&&previous.weight===last.weight&&previous.note===last.note&&
+  rows.every(row=>row.reps.every(n=>n>goal));
+ const next=Number((last.weight+step).toFixed(3));
+ const raise=passed&&step<=last.weight*.1&&next<1000000;
+ const reason=raise?'Дважды подряд все рабочие подходы выше цели. При уверенной технике можно попробовать следующий вес.':
+  passed?'Шаг больше 10% веса. Выбери меньший шаг, если он доступен.':'Для прибавки нужны две тренировки подряд с одинаковым весом и хотя бы одним повтором сверх цели в каждом рабочем подходе.';
+ return {...config,weight:last.weight,suggested:raise?next:last.weight,last,reason};
+}
+function saveLiftingGoal(form){
+ if(profilesLocked||!form.reportValidity())return;
+ const [count,goal,step]=['count','goal','step'].map(k=>Number(form.elements[k].value));
+ state.settings.lifting={...state.settings.lifting,[metric]:{count,goal,step}};
+ save();render();
+}
+function coachPanel(id){
+ const plan=weightPlan(id);
+ if(!plan)return '';
+ const {count,goal,step,last,suggested,reason}=plan;
+ return '<section class="panel stack"><h3>Ориентир на тренировку</h3>'+
+ (last?'<strong class="latest">'+numText(suggested)+' кг · '+count+' × '+goal+'</strong><small>'+fmt(last.date)+' · '+numText(last.weight)+' кг × '+last.reps.join('/')+'</small>':'')+
+ '<p class="muted">'+reason+'</p>'+
+ '<details><summary>Настроить цель и шаг веса</summary><form class="stack" onsubmit="event.preventDefault();saveLiftingGoal(this)">'+
+ '<div class="goal-fields">'+[['count','Подходы',count,2,10,1],['goal','Повторы',goal,1,50,1],['step','Шаг, кг',step,.1,20,.1]].map(([k,name,value,min,max,step])=>
+ '<label>'+name+'<input name="'+k+'" required inputmode="decimal" type="number" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'"></label>').join('')+'</div>'+
+ '<button>Сохранить цель</button><small>Это ориентир по журналу. Проверка двух тренировок и шаг веса — настройки приложения. <a target="_blank" rel="noopener" href="https://pubmed.ncbi.nlm.nih.gov/19204579/">Принцип прогрессии ACSM</a></small></form></details></section>';
+}
+function draftGuidance(d,e){
+ if(d.fromText||d.date<today()||state.history.some(h=>h.id===d.id))return '';
+ const p=weightPlan(e.id,d.date,d.id);
+ if(!p?.last||p.last.note!==(e.note||''))return '';
+ return '<div class="weight-hint">По журналу · '+numText(p.suggested)+' кг, '+p.count+' × '+p.goal+'</div>';
+}
+function weeklyHealth(type,end){
+ const from=add(end,-6),store=new Map(),t=healthTypes[type];
+ for(const row of healthRows()){
+  if(row.type===type&&row.date>=from&&row.date<=end&&localDate(parse(row.date))===row.date&&row.value>0&&row.value<=t.max)store.set(row.date,row.value);
+ }
+ return {days:store.size,mean:store.size?[...store.values()].reduce((total,n)=>total+n,0)/store.size:null};
+}
+function recoveryPanel(){
+ const end=add(today(),-1);
+ const items=[['sleep_hours','Сон за сутки'],['resting_hr','Пульс в покое'],['hrv','Вариабельность пульса']].map(([type,title])=>{
+  const curr=weeklyHealth(type,end),prev=weeklyHealth(type,add(end,-7));
+  if(!curr.days)return '';
+  const compare=curr.days>=4&&prev.days>=4;
+  const unit=healthTypes[type].unit;
+  const format=n=>type==='sleep_hours'?Math.floor(Math.round(n*60)/60)+' ч '+Math.round(n*60)%60+' мин':numText(n,1)+' '+unit;
+  return '<div class="item"><div class="row spread"><span>'+title+'</span><b>'+format(curr.mean)+'</b></div><small>Дней с данными '+curr.days+'/7'+
+   (compare?' · неделей ранее '+format(prev.mean)+' ('+prev.days+'/7)':' · недостаточно для сравнения')+'</small></div>';
+ }).join('');
+ return '<section class="panel stack"><h3>Показатели восстановления</h3><small>'+fmt(add(end,-6))+' — '+fmt(end)+' · среднее за дни с данными</small>'+
+ (items||'<p class="muted">Нет данных за последние 7 полных дней.</p>')+'<small>Для сравнения нужно минимум 4 дня в каждой неделе. По этим данным приложение не оценивает готовность к нагрузке.</small></section>';
+}
+// Photo files live only in the two file inputs. They never enter the journal or backups.
+function comparePanel(){
+ return '<details class="panel" id="comparePanel" ontoggle="if(!this.open &amp;&amp; this.isConnected)clearShots()"><summary>Сравнить фотографии</summary>'+
+ '<p class="muted">Сравнение двух снимков в одинаковом ракурсе. Выбранные фото не загружаются в сеть и не сохраняются в журнале. Закрытие сравнения очищает предпросмотр.</p>'+
+ '<div class="compare-pair">'+['Раньше','Сейчас'].map((title,i)=>'<label>'+title+
+ '<input type="file" accept="image/*" onchange="pickComparePhoto(this,'+i+')">'+
+ '<span class="frame"><img id="shot'+i+'" alt="'+title+'" hidden></span></label>').join('')+'</div>'+
+ '<label>Увеличение<input type="range" min="1" max="2.5" step=".05" value="1" oninput="zoomShots(this.value)"></label>'+
+ '<button class="wide" onclick="clearShots()">Очистить снимки</button><small id="shotStatus" role="status"></small></details>';
+}
+function zoomShots(zoom){
+ for(const el of document.querySelectorAll('.compare-pair img'))el.style.transform='scale('+Number(zoom)+')';
+}
+function clearShots(){
+ const root=$('#comparePanel');if(!root?.querySelectorAll)return;
+ for(const el of root.querySelectorAll('img')){
+  if(el.src)URL.revokeObjectURL(el.src);
+  el.onload=el.onerror=null;el.removeAttribute('src');el.hidden=true;el.style.transform='';
+ }
+ for(const i of root.querySelectorAll('input'))i.value=i.type==='file'?'':'1';
+ $('#shotStatus').textContent='';
+}
+function pickComparePhoto(input,i){
+ const f=input.files[0],img=$('#shot'+i);
+ if(!f)return;
+ if(img.src)URL.revokeObjectURL(img.src);
+ img.hidden=true;
+ const status=$('#shotStatus');status.textContent='';
+ if(!/^image\/(jpeg|png|heic|heif|webp|avif)$/i.test(f.type)||f.size>30*1024*1024){status.textContent='Подходит фото в JPEG, PNG, HEIC, WebP или AVIF до 30 МБ.';return}
+ const src=URL.createObjectURL(f);
+ img.onload=()=>{img.hidden=false};
+ img.onerror=()=>{URL.revokeObjectURL(src);status.textContent='Формат не поддерживается. Используй JPEG или PNG.'};
+ img.src=src;
+}
+// Read-only candidates are scoped to the current profile. Only selected runs are saved.
+let runCandidates=[],runMessage='',runOwner=null;
+function resetRunPreview(){runCandidates=[];runMessage='';runOwner=null}
+function runFromSample(sample){
+ if(!sample)return null;
+ const {start,date,km,seconds}=sample;
+ if(!Number.isSafeInteger(start)||start<0||start>Date.now()+60000||
+  typeof date!=='string'||!/^\d{4}-\d\d-\d\d$/.test(date)||localDate(parse(date))!==date||
+  !Number.isFinite(km)||km<=0||km>1000||!Number.isFinite(seconds)||seconds<=0||seconds>604800)return null;
+ const speed=3600*km/seconds;
+ if(!Number.isFinite(speed)||speed>100)return null;
+ return {id:'apple-run-'+Math.floor(start/1000),date,km,seconds,speed};
+}
+function runFromXML(block){
+ const attr=(tag,k)=>tag.match(new RegExp('\\s'+k+'\\s*=\\s*["\\x27]([^"\\x27]*)["\\x27]'))?.[1];
+ const head=block.slice(0,block.indexOf('>')+1);
+ if(attr(head,'workoutActivityType')!=='HKWorkoutActivityTypeRunning')return null;
+ const d=attr(head,'startDate')?.match(/^(\d{4}-\d\d-\d\d) (\d\d:\d\d:\d\d) ([+-]\d\d)(\d\d)$/);
+ if(!d)return null;
+ const start=Date.parse(d[1]+'T'+d[2]+d[3]+':'+d[4]);
+ const seconds=Number(attr(head,'duration'))*({min:60,s:1,sec:1,hr:3600,h:3600}[attr(head,'durationUnit')]);
+ const stats=(block.match(/<WorkoutStatistics\s[^>]*>/g)||[]).find(tag=>attr(tag,'type')==='HKQuantityTypeIdentifierDistanceWalkingRunning');
+ const distance=Number(stats?attr(stats,'sum'):attr(head,'totalDistance'));
+ const unit=stats?attr(stats,'unit'):attr(head,'totalDistanceUnit');
+ const km=distance*({km:1,m:.001,mi:1.609344}[unit]);
+ return runFromSample({start,date:d[1],seconds,km});
+}
+async function scanRunExport(file){
+ const reader=(await appleExportStream(file)).getReader(),decoder=new TextDecoder();
+ let buffer='',root=false,closed=false,skipped=0,bytes=0;
+ const found=new Map();
+ try{
+  for(;;){
+   const {done,value}=await reader.read();
+   bytes+=value?.byteLength||0;
+   if(bytes>2**32)throw Error('Экспорт превышает 4 ГБ.');
+   buffer+=done?decoder.decode():decoder.decode(value,{stream:true});
+   if(!root){
+    const header=buffer.search(/<HealthData[\s>]/);
+    if(header>=0){root=true;buffer=buffer.slice(header)}
+    else if(done||buffer.length>2e6)throw Error('Не найден раздел HealthData.');
+    else continue;
+   }
+   if(buffer.includes('</HealthData>'))closed=true;
+   let pos=0;
+   while(true){
+    const i=buffer.indexOf('<Workout',pos);
+    if(i<0){buffer=buffer.slice(Math.max(pos,buffer.length-20));break}
+    if(i+8>=buffer.length){buffer=buffer.slice(i);break}
+    if(!/\s/.test(buffer[i+8])){pos=i+8;continue}
+    const open=buffer.indexOf('>',i);
+    const single=open>i&&buffer[open-1]==='/';
+    const end=single?open:open<0?-1:buffer.indexOf('</Workout>',open);
+    if(end<0){
+     buffer=buffer.slice(i);
+     if(done||buffer.length>4e6)throw Error('Неполная или слишком большая тренировка.');
+     break;
+    }
+    pos=end+(single?1:10);
+    const block=buffer.slice(i,pos);
+    if(!block.includes('HKWorkoutActivityTypeRunning'))continue;
+    const run=runFromXML(block);
+    if(run)found.set(run.id,run);else skipped++;
+    if(found.size>20000)throw Error('Слишком много пробежек в одном файле.');
+   }
+   if(done)break;
+  }
+  if(!closed)throw Error('Файл Apple Health обрывается.');
+  return {runs:[...found.values()],skipped};
+ }finally{await reader.cancel().catch(()=>{});reader.releaseLock()}
+}
+function previewRuns(runs,skipped=0){
+ runOwner=activeProfile;
+ runCandidates=[...new Map(runs.map(r=>[r.id,r])).values()].sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+ runMessage='Найдено пробежек — '+runCandidates.length+'.'+(skipped?' Пропущено без полных данных — '+skipped+'.':'');
+}
+async function readRunFile(input){
+ const f=input.files[0],p=activeProfile;
+ if(!f||profilesLocked||pulseBusy||profileBusy||profileCloudBusy)return;
+ pulseBusy=true;resetRunPreview();runMessage='Чтение файла на устройстве…';refreshRunPanel();
+ try{
+  const {runs,skipped}=await scanRunExport(f);
+  if(p===activeProfile&&!profilesLocked)previewRuns(runs,skipped);
+ }catch(e){if(p===activeProfile)runMessage='Ошибка импорта. '+e.message}
+ finally{pulseBusy=false;input.value='';refreshRunPanel()}
+}
+function runConflict(run){
+ if(state.history.some(h=>h.id===run.id||h.sourceRun===run.id))return 'saved';
+ if(state.history.some(h=>h.date===run.date&&h.exercises.some(e=>e.id==='run')))return 'check';
+ return '';
+}
+function runPanel(){
+ const saved=new Set(state.history.flatMap(h=>[h.id,h.sourceRun]));
+ const candidates=runOwner===activeProfile?runCandidates.filter(r=>!saved.has(r.id)):[];
+ return '<section id="runPanel" class="panel stack"><h3>Пробежки Apple Health</h3>'+
+ '<small>'+(nativeHealth?'После подключения доступны пробежки за 90 дней. Если они не появляются, заново запроси доступ кнопкой подключения. ':'')+
+ 'Для импорта из файла выбери ZIP или export.xml из «Здоровья». Обработка на устройстве. В журнал попадут только выбранные пробежки.</small>'+
+ (profileToken?'<p class="muted">Выбранные записи попадут в зашифрованную копию журнала на GitHub.</p>':'')+
+ '<label>Архив или XML<input type="file" accept=".zip,.xml" onchange="readRunFile(this)" '+(pulseBusy?'disabled':'')+'></label>'+
+ '<small role="status">'+esc(runMessage)+'</small>'+
+ (candidates.length?'<div class="run-list">'+candidates.slice(0,100).map(r=>{
+  const check=runConflict(r)==='check';
+  return '<label class="run-pick"><input type="checkbox" value="'+r.id+'"><span>'+fmt(r.date)+' '+r.date.slice(0,4)+' · '+numText(r.km,3)+' км<br><small>'+numText(r.seconds/60,1)+' мин · в среднем '+numText(r.speed)+' км/ч'+(check?' · в этот день уже есть бег':'')+'</small></span></label>';
+ }).join('')+'</div><small>Показаны последние '+Math.min(100,candidates.length)+' из '+candidates.length+'. Учитывается длительность без пауз, если она указана источником.</small>'+
+ btn('Добавить выбранные','saveSelectedRuns()','primary'):'')+
+ (runCandidates.length&&!candidates.length?'<small>Все найденные пробежки уже в журнале.</small>':'')+'</section>';
+}
+function refreshRunPanel(){const el=$('#runPanel');if(el&&tab==='health'&&!profilesLocked)el.outerHTML=runPanel()}
+async function saveSelectedRuns(){
+ if(runOwner!==activeProfile||profilesLocked||profileBusy||pulseBusy||profileCloudBusy)return;
+ const ids=new Set(Array.from(document.querySelectorAll('#runPanel input:checked'),el=>el.value));
+ const chosen=runCandidates.filter(r=>ids.has(r.id)&&runConflict(r)!=='saved');
+ if(!chosen.length){runMessage='Сначала отметь пробежки.';refreshRunPanel();return}
+ if(chosen.some(r=>runConflict(r)==='check')&&!confirm('В журнале уже есть бег за выбранную дату. Добавить отдельную запись?'))return;
+ const prev=state.history,p=activeProfile;
+ state.history=prev.concat(chosen.map(r=>({id:r.id,sourceRun:r.id,date:r.date,type:'X',note:'Пробежка · Apple Health',
+  exercises:[{id:'run',note:numText(r.seconds/60,1)+' мин · средняя скорость',sets:[{w:r.km,r:r.speed,incline:null}]}]})));
+ pulseBusy=true;
+ try{
+  save();if(p)await profileSaveTail;
+  if(saveError)throw Error();
+  runMessage='Добавлено в журнал — '+chosen.length+'.';
+ }catch{
+  if(activeProfile===p)state.history=state.history.filter(h=>!chosen.some(r=>r.id===h.id));
+  runMessage='Не удалось сохранить пробежки на устройстве.';
+ }finally{pulseBusy=false;refreshRunPanel()}
+}
+function progress(){
+ const stats=availableStats(metric),sessions=sessionsFor(metric);
+ if(!Object.hasOwn(stats,progressKey))progressKey=Object.keys(stats)[0];
+ const [label,unit]=stats[progressKey];
+ const filter=E[metric][4]==='kg'&&['volume','sum'].includes(progressKey);
+ const weightsOf=p=>p.sets.filter(s=>s.w!=null&&s.r>0).map(s=>s.w);
+ const weights=[...new Set(sessions.flatMap(weightsOf))].sort((a,b)=>b-a);
+ if(progressWeight!==null&&!weights.includes(progressWeight)){
+  const latest=sessions.slice().reverse().find(p=>weightsOf(p).length);
+  progressWeight=latest?Math.max(...weightsOf(latest)):null;
+ }
+ const pts=series(sessions,progressKey,filter?progressWeight:null);
+ const info={volume:'Сумма веса × повторы. Вес гантелей учитывается как записан.',max:'Оценка по Эпли для подходов от 1 до 15 повторений.',time:'Дистанция делится на скорость по каждому отрезку. Паузы не учитываются.'};
+ return '<h2>Прогресс</h2><section class="panel stack insights"><label>Упражнение<select id="progressExercise" onchange="metric=this.value;progressWeight=undefined;progressKey=\'\';render()">'+exerciseOptions(metric)+'</select></label>'+
+ '<div class="stat-tabs">'+Object.entries(stats).map(([k,[name]])=>'<button aria-pressed="'+(k===progressKey)+'" onclick="progressKey=\''+k+'\';render()">'+name+'</button>').join('')+'</div>'+
+ (filter&&weights.length?'<label>Вес в подходе<select id="weightFilter" onchange="progressWeight=this.value===\'\'?null:Number(this.value);render()"><option value="">Все веса, включая разминку</option>'+
+ weights.map(w=>'<option value="'+w+'" '+(w===progressWeight?'selected':'')+'>'+numText(w)+' кг</option>').join('')+'</select></label>':'')+
+ progressChart(pts,label,unit)+(info[progressKey]?'<small>'+info[progressKey]+'</small>':'')+'</section>'+coachPanel(metric)+muscleReport()+comparePanel();
+}
+
 const uiIcons={"home":"<rect x=\"3\" y=\"3\" width=\"7\" height=\"7\" rx=\"2\"/><rect x=\"14\" y=\"3\" width=\"7\" height=\"7\" rx=\"2\"/><rect x=\"3\" y=\"14\" width=\"7\" height=\"7\" rx=\"2\"/><rect x=\"14\" y=\"14\" width=\"7\" height=\"7\" rx=\"2\"/>","train":"<path d=\"M6 4v16M3 8v8M18 4v16M21 8v8M6 12h12\"/>","history":"<rect x=\"5\" y=\"4\" width=\"14\" height=\"17\" rx=\"2\"/><path d=\"M9 4V2m6 2V2M9 10h6m-6 4h6m-6 4h3\"/>","progress":"<path d=\"M3 20h18M6 16v-4m6 4V8m6 8V4\"/>","calendar":"<rect x=\"3\" y=\"5\" width=\"18\" height=\"16\" rx=\"3\"/><path d=\"M7 3v4m10-4v4M3 10h18m5-5\"/>","library":"<rect x=\"3\" y=\"4\" width=\"8\" height=\"16\" rx=\"2\"/><rect x=\"13\" y=\"4\" width=\"8\" height=\"16\" rx=\"2\"/><path d=\"M7 8v8m10-8v8\"/>","run":"<path d=\"m3 17 4-5 4 2 3-5 4 1 3-4M3 21h18\"/><circle cx=\"16\" cy=\"4\" r=\"1.5\"/>","strength":"<path d=\"M6 4v16M3 8v8M18 4v16M21 8v8M6 12h12\"/>","pull":"<path d=\"M4 4h16M8 4v5l4 4 4-4V4m-4 9v8\"/>"};function uiIcon(k){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(uiIcons[k]||uiIcons.home)+'</svg>'}
 function weeklyActivity(){const now=today(),monday=add(now,-((parse(now).getDay()+6)%7)),end=add(monday,6),dates=Array.from({length:7},(_,i)=>add(monday,i)),planned=schedule(monday,6).filter(s=>s.date<=end),done=planned.filter(s=>complete(s.date)).length,total=planned.length,actual=state.history.filter(h=>h.date>=monday&&h.date<=end).length,frac=total?Math.min(done/total,1):0;return '<section class="panel"><div class="activity"><svg viewBox="0 0 100 100" role="img" aria-label="Выполнено '+done+' из '+total+' плановых тренировок"><circle cx="50" cy="50" r="40" fill="none" stroke="var(--line)" stroke-width="12"/>'+(frac?'<circle cx="50" cy="50" r="40" fill="none" stroke="var(--green)" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="'+(frac*100)+' 100" transform="rotate(-90 50 50)"/>':'')+'<text x="50" y="55" fill="var(--ink)" font-size="17" font-weight="750" text-anchor="middle">'+done+'/'+total+'</text></svg><div><h3>Тренировки за неделю</h3><div class="activity-value">'+actual+'</div><div class="activity-caption">'+(total?'По плану выполнено '+done+' из '+total:'Нет плановых тренировок на эту неделю')+'</div></div></div><div class="week-strip">'+dates.map((d,i)=>'<div class="week-cell"><span>'+['Пн','Вт','Ср','Чт','Пт','Сб','Вс'][i]+'</span><span class="week-dot '+(complete(d)?'done':planned.some(s=>s.date===d)?'planned':'')+(d===now?' current':'')+'">'+parse(d).getDate()+'</span></div>').join('')+'</div></section>'}
 function metricCards(){const b=values('bench'),p=values('pull'),r=values('run'),max=a=>Math.max(...a.map(v=>v.v));return '<div class="section-title"><h2>Показатели</h2>'+btn('Подробнее',"go('progress')")+'</div><div class="grid metric-grid">'+[['Всего тренировок',state.history.length,'green','calendar'],['Жим · 1ПМ',b.length?max(b).toFixed(0)+' кг':'—','pink','strength'],['Подтягивания',p.length?max(p)+' раз':'—','orange','pull'],['Скорость бега',r.length?max(r).toFixed(1)+' км/ч':'—','blue','run']].map(([label,v,color,icon])=>'<div class="panel"><div class="metric-icon metric-'+color+'">'+uiIcon(icon)+'</div><br><small>'+label+'</small><div class="stat metric-'+color+'">'+v+'</div></div>').join('')+'</div>'}
@@ -408,7 +864,7 @@ const healthTypes={
  respiratory:{name:'Частота дыхания',unit:'вдох/мин',color:'blue',min:0,max:200},
  steps:{name:'Шаги за день',unit:'шагов',color:'green',min:0,max:1000000},
  active_energy:{name:'Активная энергия за день',unit:'ккал',color:'orange',min:0,max:50000},
- sleep_hours:{name:'Сон за ночь',unit:'ч',color:'blue',min:0,max:24}
+ sleep_hours:{name:'Сон за сутки',unit:'ч',color:'blue',min:0,max:24}
 };
 function healthRows(){return (Array.isArray(state.health)?state.health:[]).filter(r=>r&&Object.prototype.hasOwnProperty.call(healthTypes,r.type)&&typeof r.date==='string'&&Number.isFinite(r.value));}
 function decodeHealth(text){
@@ -715,7 +1171,7 @@ function nativeHealthPanel(){
  if(!nativeHealth)return shortcutPanel()+shortcutLinkSetup();
  if(!activeProfile)return '<section class="panel"><h3>Apple Health</h3><p>Создайте или откройте свой профиль, чтобы привязать данные именно к нему.</p>'+btn('Открыть профили',"go('profiles')",'primary wide')+'</section>';
  const enabled=localStorage.getItem(nativeConnectedKey(activeProfile.id))==='1';
- return '<section class="panel stack"><h3>Apple Health · прямой доступ</h3><p class="muted">Пульс — вся доступная история и последующие измерения. Остальные показатели — последние 90 дней. Только чтение, данные остаются на iPhone.</p>'+btn('Подключить Apple Health',"startNativeHealth('connect')",'primary wide')+(enabled?btn('Синхронизировать сейчас',"startNativeHealth('sync')",'wide')+btn('Остановить автоматическую синхронизацию','disableNativeHealth()','wide'):'')+'<small>Отключение системного доступа: «Здоровье» → профиль → приложения → «Тренировки».</small><p id="nativeHealthStatus" class="muted" role="status">'+esc(nativeHealthMessage|| (enabled?'Автообновление при входе и возвращении в приложение включено.':'Подключение ещё не запрошено.'))+'</p></section>';
+ return '<section class="panel stack"><h3>Apple Health · прямой доступ</h3><p class="muted">Пульс — вся доступная история и последующие измерения. Пробежки, дистанция и другие показатели — последние 90 дней. Только чтение, данные остаются на iPhone.</p>'+btn('Подключить Apple Health',"startNativeHealth('connect')",'primary wide')+(enabled?btn('Синхронизировать сейчас',"startNativeHealth('sync')",'wide')+btn('Остановить автоматическую синхронизацию','disableNativeHealth()','wide'):'')+'<small>Отключение системного доступа: «Здоровье» → профиль → приложения → «Тренировки».</small><p id="nativeHealthStatus" class="muted" role="status">'+esc(nativeHealthMessage|| (enabled?'Автообновление при входе и возвращении в приложение включено.':'Подключение ещё не запрошено.'))+'</p></section>';
 }
 function startNativeHealth(action){
  if(!nativeHealth||!activeProfile||profilesLocked||pulseBusy||profileBusy||profileCloudBusy||nativeHealthScope)return;
@@ -744,29 +1200,173 @@ window.trainingHealthReceive=async function(p){
    state.health=[...rows.values()].sort((a,b)=>a.date.localeCompare(b.date)||a.type.localeCompare(b.type));
    await persistProfileNow(activeProfile);return true
   }
-  if(p.kind==='done'){
-   nativeHealthScope=null;pulseBusy=false;nativeHealthStatus('Синхронизация завершена. Получено записей пульса: '+p.count+'; дневных показателей: '+p.metrics+'. '+(p.count===0&&p.metrics===0?'Нет доступных новых измерений. Проверьте разрешения в «Здоровье».':'')+(p.warnings?.length?' Часть показателей недоступна.':''));render();return true
+  if(p.kind==='runs'){
+   if(!Array.isArray(p.rows)||p.rows.length>20000)throw Error('Неверный список пробежек');
+   const runs=p.rows.map(runFromSample).filter(Boolean);
+   previewRuns(runs,p.rows.length-runs.length+(Number.isInteger(p.skipped)?p.skipped:0));
+   return true
   }
-  if(p.kind==='error'){nativeHealthScope=null;pulseBusy=false;nativeHealthStatus('Синхронизация: '+String(p.message));return true}
+  if(p.kind==='done'){
+   nativeHealthScope=null;pulseBusy=false;nativeHealthStatus('Синхронизация завершена. Получено записей пульса: '+p.count+'; дневных показателей: '+p.metrics+'. '+(p.count===0&&p.metrics===0?'Нет доступных новых измерений. Проверьте разрешения в «Здоровье».':'')+(p.warnings?.length?' Часть показателей недоступна.':''));if(tab==='health'||tab==='home')render();return true
+  }
+  if(p.kind==='error'){nativeHealthScope=null;pulseBusy=false;refreshRunPanel();nativeHealthStatus('Синхронизация: '+String(p.message));return true}
  }catch(e){nativeHealthStatus('Не удалось сохранить данные: '+e.message);return false}
  return false
 };
 
 function healthView(){
  const rows=healthRows();
- return '<div class="row spread"><h2>Здоровье</h2>'+btn('К тренировкам',"go('home')")+'</div><p class="muted">Показатели из Apple Health. '+(nativeHealth?'В нативной версии данные остаются на устройстве.':'Веб-версия: сбор через «Команды», импорт из файла или буфера.')+'</p>'+nativeHealthPanel()+pulsePanel()+'<div class="grid metric-grid">'+Object.entries(healthTypes).map(([k,t])=>{const a=rows.filter(r=>r.type===k).sort((a,b)=>a.date.localeCompare(b.date)),last=a.at(-1);return '<section class="panel"><small>'+t.name+'</small><div class="stat metric-'+t.color+'">'+(last?last.value.toLocaleString('ru-RU',{maximumFractionDigits:2}):'—')+'</div><small>'+t.unit+(last?' · '+fmt(last.date):'')+'</small>'+(a.length?'<details><summary>История · '+a.length+'</summary>'+a.slice().reverse().map(r=>'<div class="item"><small>'+fmt(r.date)+'</small><div>'+r.value.toLocaleString('ru-RU')+' '+t.unit+'</div></div>').join('')+'</details>':'')+'</section>'}).join('')+'</div><section class="panel"><h3>Импорт из «Команд»</h3><p class="muted">Вставьте текст, скопированный командой, или выберите сохранённый TXT-файл. Повторный импорт за ту же дату обновляет значение.</p><label style="margin:10px 0">Данные<textarea id="healthInput" rows="5" placeholder="health-v1&#10;resting_hr|ГГГГ-ММ-ДД|число" style="width:100%;font-size:16px;padding:12px;resize:vertical"></textarea></label>'+btn('Импортировать',"importHealth($('#healthInput').value)",'primary wide')+'<div style="margin-top:8px">'+btn('Выбрать TXT-файл',"$('#healthFile').click()",'wide')+'</div><input hidden type="file" id="healthFile" accept=".txt,text/plain" onchange="importHealthFile(this.files[0])"><p class="muted" style="margin-top:10px">Сохраняются в этом браузере. Для переноса используйте резервную копию JSON из раздела «План».</p></section>';
+ return '<div class="row spread"><h2>Здоровье</h2>'+btn('К тренировкам',"go('home')")+'</div><p class="muted">Показатели из Apple Health. '+(nativeHealth?'В нативной версии данные остаются на устройстве.':'Веб-версия: сбор через «Команды», импорт из файла или буфера.')+'</p>'+nativeHealthPanel()+runPanel()+recoveryPanel()+pulsePanel()+'<div class="grid metric-grid">'+Object.entries(healthTypes).map(([k,t])=>{const a=rows.filter(r=>r.type===k).sort((a,b)=>a.date.localeCompare(b.date)),last=a.at(-1);return '<section class="panel"><small>'+t.name+'</small><div class="stat metric-'+t.color+'">'+(last?last.value.toLocaleString('ru-RU',{maximumFractionDigits:2}):'—')+'</div><small>'+t.unit+(last?' · '+fmt(last.date):'')+'</small>'+(a.length?'<details><summary>История · '+a.length+'</summary>'+a.slice().reverse().map(r=>'<div class="item"><small>'+fmt(r.date)+'</small><div>'+r.value.toLocaleString('ru-RU')+' '+t.unit+'</div></div>').join('')+'</details>':'')+'</section>'}).join('')+'</div><section class="panel"><h3>Импорт из «Команд»</h3><p class="muted">Вставьте текст, скопированный командой, или выберите сохранённый TXT-файл. Повторный импорт за ту же дату обновляет значение.</p><label style="margin:10px 0">Данные<textarea id="healthInput" rows="5" placeholder="health-v1&#10;resting_hr|ГГГГ-ММ-ДД|число" style="width:100%;font-size:16px;padding:12px;resize:vertical"></textarea></label>'+btn('Импортировать',"importHealth($('#healthInput').value)",'primary wide')+'<div style="margin-top:8px">'+btn('Выбрать TXT-файл',"$('#healthFile').click()",'wide')+'</div><input hidden type="file" id="healthFile" accept=".txt,text/plain" onchange="importHealthFile(this.files[0])"><p class="muted" style="margin-top:10px">Сохраняются в этом браузере. Для переноса используйте резервную копию JSON из раздела «План».</p></section>';
 }
 
 function home(){let n=next(), recent=state.history.slice().sort((a,b)=>b.date.localeCompare(a.date))[0];return `<section class="panel hero"><div class="hero-top"><div><div class="eyebrow">СЛЕДУЮЩАЯ ТРЕНИРОВКА</div><h2>${n?names[n.type]:'Нет запланированных'}</h2><p>${n?fmt(n.date)+' · '+state.settings.time+' · '+(n.date===today()?'сегодня':n.date===add(today(),1)?'завтра':'по графику'):''}</p></div><div class="hero-mark">${uiIcon('train')}</div></div>${n?btn('Начать тренировку',`start('${n.date}','${n.type}')`,'primary'):' '}</section>${state.draft?`<div class="notice">Есть незавершённая тренировка. ${btn('Продолжить',"go('train')")}</div>`:''}${weeklyActivity()}${metricCards()}${healthSummary()}${!state.history.length?`<section class="panel"><h3>История пока пустая</h3><p class="muted">Загрузить предыдущие тренировки из персонального кода или файла.</p><div style="margin-top:10px">${btn('Импорт истории',"go('calendar')",'primary wide')}</div></section>`:''}${card('Последняя тренировка',recent?`<div class="row spread item"><b>${fmt(recent.date)}</b><span class="tag">${names[recent.type]||'Свободная'}</span></div>${recent.exercises.map(e=>`<div class="item"><b>${E[e.id][0]}</b><div class="muted">${esc(setText(e))}</div>${e.note?`<small>${esc(e.note)}</small>`:''}</div>`).join('')}`:'Нет записей')}${btn('Записать внеплановую тренировку',"start(today(),'X')",'wide')}`}
 function start(date,type){if(state.draft&&!confirm('Заменить текущий незавершённый черновик?'))return;state.draft={id:uid(),date,type,note:'',exercises:(P[type]||[]).map(([id,w,r,n])=>({id,sets:Array.from({length:n},()=>({w:null,r:null,incline:null})),target:{w,r,n}}))};save();go('train')}
 function edit(id){state.draft=clone(state.history.find(h=>h.id===id));save();go('train')}
 function update(i,j,k,v){state.draft.exercises[i].sets[j][k]=v===''?null:Number(v);save()}
-function train(){let d=state.draft;if(!d)return `<h2>Запись тренировки</h2>${['A','B','C','X'].map(t=>card(names[t]||'Свободная тренировка',btn('Начать',`start(today(),'${t}')`,'primary'))).join('')}`;return `<h2>${names[d.type]||'Свободная тренировка'}</h2><div class="row spread"><label>Дата<input type="date" value="${d.date}" onchange="state.draft.date=this.value;save()"></label><div><small>Таймер отдыха</small><div class="row">${btn('90 с','rest(90)')}${btn('180 с','rest(180)')}<b id="timer">—</b></div></div></div>${d.exercises.map((e,i)=>{let mode=E[e.id][4], a=mode==='duration'?'Уровень':mode==='run'?'Км':mode==='bw'?'Доп. кг':mode==='sec'?'Доп. кг':'Вес, кг',b=mode==='duration'?'Минуты':mode==='run'?'Км/ч':mode==='sec'?'Секунды':'Повторы';return `<section class="panel"><div class="row spread"><h3>${i+1}. ${E[e.id][0]}</h3>${btn('Убрать',`delEx(${i})`,'danger')}</div>${e.target?`<small>План: ${mode==='run'?'лёгкое кардио':`${e.target.n} × ${e.target.r??'—'}${e.target.w==null?'':' · '+e.target.w+' кг'}`}</small>`:''}<details><summary>Техника и фото</summary>${photo(e.id)}</details><div class="set"><small>№</small><small>${a}</small><small>${b}</small><span></span></div>${e.sets.map((s,j)=>`<div class="set"><span>${j+1}</span><input aria-label="${a}" type="number" inputmode="decimal" step="0.1" min="0" value="${s.w??''}" onchange="update(${i},${j},'w',this.value)"><input aria-label="${b}" type="number" inputmode="decimal" step="0.1" min="0" value="${s.r??''}" onchange="update(${i},${j},'r',this.value)">${btn('×',`delSet(${i},${j})`)}</div>${mode==='run'?`<label>Наклон (значение на дисплее)<input type="number" inputmode="decimal" step="0.1" value="${s.incline??''}" onchange="update(${i},${j},'incline',this.value)"></label>`:''}`).join('')}${btn('+ Подход',`addSet(${i})`)}</section>`}).join('')}<div class="panel stack"><label>Добавить упражнение<select id="addExercise">${exerciseOptions()}</select></label>${btn('+ Добавить',"addEx($('#addExercise').value)")}<label>Заметки<input value="${esc(d.note)}" onchange="state.draft.note=this.value;save()" placeholder="Самочувствие, запас повторов, пульс"></label>${btn('Сохранить тренировку','finish()','primary')}${btn('Отменить черновик','cancelDraft()','danger')}</div>`}
-function addSet(i){let a=state.draft.exercises[i].sets;a.push({w:null,r:null,incline:null});save();render()}function delSet(i,j){state.draft.exercises[i].sets.splice(j,1);save();render()}function delEx(i){state.draft.exercises.splice(i,1);save();render()}function addEx(id){state.draft.exercises.push({id,sets:[{w:null,r:null}]});save();render()}function cancelDraft(){if(confirm('Удалить черновик?')){state.draft=null;save();go('home')}}function finish(){let d=state.draft;if(!d.date||!d.exercises.length||!d.exercises.some(e=>e.sets.some(s=>s.w!==null||s.r!==null))){alert('Заполни хотя бы один показатель и дату.');return}d.exercises=d.exercises.map(e=>({...e,sets:e.sets.filter(s=>s.w!=null||s.r!=null)})).filter(e=>e.sets.length);state.history=state.history.filter(h=>h.id!==d.id);state.history.push(d);state.draft=null;save();go('history')}
+function train(){let d=state.draft;if(!d)return `<h2>Запись тренировки</h2>${quickEntry()}${['A','B','C','X'].map(t=>card(names[t]||'Свободная тренировка',btn('Начать',`start(today(),'${t}')`,'primary'))).join('')}`;return `${draftHeader(d)}
+<div class="row spread"><label>Дата<input type="date" value="${d.date}" onchange="state.draft.date=this.value;save()"></label><div><small>Таймер отдыха</small><div class="row">${btn('90 с','rest(90)')}${btn('180 с','rest(180)')}<b id="timer">—</b></div></div></div>${d.exercises.map((e,i)=>{let mode=E[e.id][4], a=mode==='duration'?'Уровень':mode==='run'?'Км':mode==='bw'?'Доп. кг':mode==='sec'?'Доп. кг':'Вес, кг',b=mode==='duration'?'Минуты':mode==='run'?'Км/ч':mode==='sec'?'Секунды':'Повторы';return `<section class="panel"><div class="row spread"><h3>${i+1}. ${E[e.id][0]}</h3>${e.note?'<small>'+esc(e.note)+'</small>':''}${btn('Убрать',`delEx(${i})`,'danger')}</div>${e.target?`<small>Шаблон: ${mode==='run'?'лёгкое кардио':`${e.target.n} × ${e.target.r??'—'}${e.target.w==null?'':' · '+e.target.w+' кг'}`}</small>`:''}${draftGuidance(d,e)}${lastPerformance(d,e)}<details><summary>Техника и фото</summary>${photo(e.id)}</details><div class="set"><small>№</small><small>${a}</small><small>${b}</small><span></span></div>${e.sets.map((s,j)=>`<div class="set"><span>${j+1}</span><input aria-label="${a}" type="number" inputmode="decimal" step="0.1" min="0" value="${s.w??''}" onchange="update(${i},${j},'w',this.value)"><input aria-label="${b}" type="number" inputmode="decimal" step="0.1" min="0" value="${s.r??''}" onchange="update(${i},${j},'r',this.value)">${btn('×',`delSet(${i},${j})`)}</div>${mode==='run'?`<label>Наклон (значение на дисплее)<input type="number" inputmode="decimal" step="0.1" value="${s.incline??''}" onchange="update(${i},${j},'incline',this.value)"></label>`:''}`).join('')}${btn('+ Подход',`addSet(${i})`)}</section>`}).join('')}<div class="panel stack"><label>Добавить упражнение<select id="addExercise">${exerciseOptions()}</select></label>${btn('+ Добавить',"addEx($('#addExercise').value)")}<label>Заметки<input value="${esc(d.note)}" onchange="state.draft.note=this.value;save()" placeholder="Самочувствие, запас повторов, пульс"></label>${btn('Сохранить тренировку','finish()','primary')}${btn('Отменить черновик','cancelDraft()','danger')}</div>`}
+function addSet(i){let a=state.draft.exercises[i].sets;a.push({w:null,r:null,incline:null});save();render()}function delSet(i,j){state.draft.exercises[i].sets.splice(j,1);save();render()}function delEx(i){state.draft.exercises.splice(i,1);save();render()}function addEx(id){state.draft.exercises.push({id,sets:[{w:null,r:null}]});save();render()}function cancelDraft(){if(confirm('Удалить черновик?')){state.draft=null;save();go('home')}}function finish(){let d=state.draft;if(!d.date||!d.exercises.length||!d.exercises.some(e=>e.sets.some(s=>s.w!==null||s.r!==null))){alert('Заполни хотя бы один показатель и дату.');return}d.exercises=d.exercises.map(e=>({...e,sets:e.sets.filter(s=>s.w!=null||s.r!=null)})).filter(e=>e.sets.length);if(d.fromText&&state.history.some(h=>sameWorkout(h,d))&&!confirm('На эту дату уже записаны такие же подходы. Сохранить ещё одну тренировку?'))return;delete d.fromText;state.history=state.history.filter(h=>h.id!==d.id);state.history.push(d);state.draft=null;save();go('history')}
 function rest(n){timerEnd=Date.now()+n*1000;tick()}function tick(){let el=$('#timer');if(!el)return;let n=Math.max(0,Math.ceil((timerEnd-Date.now())/1000));el.textContent=timerEnd?(n?`${Math.floor(n/60)}:${String(n%60).padStart(2,'0')}`:'Готово'):'—'}setInterval(tick,500);
 function journalView(){return `<h2>Журнал · ${state.history.length}</h2>${state.history.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(h=>`<details class="panel"><summary>${fmt(h.date)} · ${names[h.type]||'Свободная'} <small>(${h.exercises.length} упр.)</small></summary>${h.exercises.map(e=>`<div class="item"><b>${E[e.id][0]}</b><div class="muted">${esc(setText(e))}</div>${e.note?`<small>${esc(e.note)}</small>`:''}</div>`).join('')}<small>${esc(h.note)}</small><div class="row">${btn('Изменить',`edit('${h.id}')`)}${btn('Удалить',`removeHistory('${h.id}')`,'danger')}</div></details>`).join('')}`}
 function removeHistory(id){if(confirm('Удалить запись?')){state.history=state.history.filter(h=>h.id!==id);save();render()}}
-function progress(){return `<h2>Прогресс</h2><div class="panel"><label>Упражнение<select onchange="metric=this.value;render()">${exerciseOptions(metric)}</select></label>${chart(metric)}</div>${card('История показателей',values(metric).slice().reverse().map(p=>`<div class="row spread item"><span>${fmt(p.d)}</span><b>${p.v.toFixed(1)}</b></div>`).join('')||'<p class="muted">Нет данных</p>')}<small>1ПМ рассчитан по формуле Эпли; для многоповторных подходов оценка менее надёжна. Вес гантелей сохранён в том виде, как записан.</small>`}
+// Parse complete lines only. The original remains editable until an explicit draft action.
+const quickAliases={
+ run:['бег','дорожка'],bench:['жим лежа'],fly:['сведения','сведение рук'],
+ dips:['отжимания на брусьях'],absbench:['пресс на скамье','пресс на наклонной скамье'],
+ pull:['подтягивания на турнике'],row:['тяга лежа'],pullover:['пуловер'],
+ curl:['бицепс гантели','гантели на бицепс'],barcurl:['бицепс штанга'],
+ lateral:['махи в стороны'],legcurl:['сгибание ног'],shoulderpress:['жим плеч'],
+ legraise:['подъем ног на брусьях'],goblet:['присед с гантелью']
+};
+const quickNormalize=s=>s.toLowerCase().replaceAll('ё','е').replace(/(\d),(\d)/g,'$1.$2').replace(/\s+/g,' ').trim();
+const quickNames=Object.keys(E).flatMap(id=>[E[id][0],...quickAliases[id]||[]]
+ .map(name=>[quickNormalize(name),id])).sort((a,b)=>b[0].length-a[0].length);
+function parseCardio(line){
+ const pattern=/^(\d+(?:\.\d+)?)\s*(км\s*\/?\s*ч|км|градус(?:ов|а)?|°|%)\s*/;
+ const set={w:null,r:null,incline:null};
+ let note='';
+ while(line){
+  const m=line.match(pattern);
+  if(!m)return null;
+  const unit=m[2],field=unit.endsWith('ч')?'r':unit==='км'?'w':'incline';
+  const n=Number(m[1]);
+  if(set[field]!=null||n>=1000000||(!n&&field!=='incline'))return null;
+  set[field]=n;
+  if(field==='incline')note='Наклон '+n+(unit==='%'?'%':'°');
+  line=line.slice(m[0].length);
+ }
+ return set.w&&set.r?{sets:[set],note}:null;
+}
+function parseStrength(line,mode){
+ const sets=[];
+ line=line.replace(/[×хx]/g,'*').replace(/\s*([*/])\s*/g,'$1');
+ if(mode==='sec')line=line.replace(/\s*(?:секунд[ыа]?|сек|с)$/,'');
+ if(mode==='duration')line=line.replace(/\s*(?:минут[ыа]?|мин)$/,'');
+ while(line){
+  // Separate weights with "кг". Without units, 25 12/12 is weight and repetitions.
+  const weight=line.match(/^(?:по )?(\d+(?:\.\d+)?)\s*кг(?:\*|\s+|$)/)||
+   (mode==='kg'&&line.match(/^(\d+(?:\.\d+)?)\s+/));
+  if(mode==='kg'&&!weight||mode==='duration'&&weight)return null;
+  const w=weight?Number(weight[1]):null;
+  if(w>=1000000)return null;
+  if(weight)line=line.slice(weight[0].length);
+  const m=line.match(/^(\d+(?:\/\d+)*)(?:\*(\d+))?(?: |$)/);
+  if(!m||m[2]&&m[1].includes('/'))return null;
+  const reps=m[1].split('/').map(Number);
+  const count=m[2]?Number(m[1]):reps.length;
+  if(count<1||count>100||sets.length+count>100)return null;
+  for(let i=0;i<count;i++){
+   const r=m[2]?Number(m[2]):reps[i];
+   if(r<1||r>=1000000)return null;
+   sets.push({w,r,incline:null});
+  }
+  line=line.slice(m[0].length);
+  if(line&&!/^\d+(?:\.\d+)?\s*кг/.test(line))return null;
+ }
+ return sets.length?{sets,note:''}:null;
+}
+function parseQuick(text,defaultDate=today()){
+ const exercises=[],errors=[];
+ let date=defaultDate;
+ if(!text.trim()||text.length>8000)return {errors:['Введи до 8000 символов.']};
+ text.split(/\r?\n/).forEach((raw,i)=>{
+  let line=quickNormalize(raw);
+  if(!line)return;
+  const day=line.match(/^(\d{1,2})[./](\d{1,2})(?:[./](\d{4}))?$/);
+  if(day&&i===0){
+   date=[day[3]||defaultDate.slice(0,4),day[2].padStart(2,'0'),day[1].padStart(2,'0')].join('-');
+   if(localDate(parse(date))!==date)errors.push('Проверь дату тренировки.');
+   return;
+  }
+  const grip=line.match(/(?:^| )(широкий|узкий) хват(?= |$)/);
+  const continuation=grip&&grip.index===0&&exercises.at(-1)?.id==='row';
+  const found=continuation?['','row']:quickNames.find(([name])=>line.startsWith(name+' ')||line.startsWith(name+':'));
+  const fail=()=>errors.push('Строка '+(i+1)+' — '+raw.slice(0,90));
+  if(!found)return fail();
+  const [name,id]=found;
+  line=line.slice(name.length).replace(/^:?\s*/,'');
+  if(grip&&id==='row')line=line.replace(grip[1]+' хват','').trim().replace(/ +/g,' ');
+  const mode=E[id][4];
+  const result=mode==='run'?parseCardio(line):parseStrength(line,mode);
+  if(!result)return fail();
+  if(grip&&id==='row')result.note=grip[1]+' хват';
+  exercises.push({id,...result});
+ });
+ if(!exercises.length&&!errors.length)errors.push('Нет упражнений.');
+ if(exercises.length>200)errors.push('Не больше 200 упражнений за раз.');
+ return {date,exercises,errors};
+}
+function quickEntry(){
+ return '<section class="panel stack quick"><h3>Тренировка текстом</h3>'+
+ '<textarea id="quickText" maxlength="8000" aria-label="Текст тренировки" rows="5" oninput="quickPreview()" placeholder="Бег 9 км/ч 2 км&#10;Жим лёжа 40 кг 10/10/8&#10;Брусья 8/8"></textarea>'+
+ '<small>По одному упражнению в строке. Дата в первой строке — ДД/ММ или ДД.ММ.ГГГГ. По умолчанию сегодня. 3×10 означает три подхода по 10.</small>'+
+ '<div id="quickPreview" aria-live="polite"></div>'+
+ '<button id="quickDraft" class="primary" disabled onclick="quickToDraft()">Проверить подходы</button></section>';
+}
+function quickPreview(){
+ const value=$('#quickText').value.trim(),result=parseQuick(value);
+ const output=$('#quickPreview');
+ $('#quickDraft').disabled=!!result.errors.length;
+ if(!value){output.textContent='';return}
+ if(result.errors.length){
+  output.innerHTML='<b>Проверь формат</b><div class="muted">'+result.errors.map(esc).join('<br>')+'</div>';
+  return;
+ }
+ const duplicate=state.history.some(h=>h.date===result.date);
+ output.innerHTML='<b>'+parse(result.date).toLocaleDateString('ru-RU')+' · упражнений '+result.exercises.length+'</b>'+
+  (duplicate?'<p class="muted">В этот день уже есть запись. Сверь подходы перед сохранением.</p>':'')+
+  result.exercises.map(e=>'<div class="item">'+esc(E[e.id][0])+(e.note?' · '+esc(e.note):'')+
+  '<div class="muted">'+esc(setText(e))+'</div></div>').join('');
+}
+function quickToDraft(){
+ if(profilesLocked||profileBusy||state.draft||!$('#quickText'))return;
+ const result=parseQuick($('#quickText').value.trim());
+ if(result.errors.length)return;
+ state.draft={id:uid(),date:result.date,type:'X',note:'',exercises:result.exercises,fromText:true};
+ save();go('train');
+}
+function sameWorkout(a,b){
+ const signature=h=>JSON.stringify(h.exercises.map(e=>[e.id,e.sets.map(s=>[s.w??0,s.r,s.incline??null])]));
+ return a.date===b.date&&a.id!==b.id&&signature(a)===signature(b);
+}
+function draftHeader(d){
+ if(!d.fromText)return '<h2>'+(names[d.type]||'Свободная тренировка')+'</h2>';
+ return '<h2>Проверка подходов</h2><section class="panel stack"><label>Тип тренировки'+
+  '<select onchange="state.draft.type=this.value;save()">'+['X','A','B','C'].map(t=>
+  '<option value="'+t+'" '+(d.type===t?'selected':'')+'>'+(names[t]||'Свободная тренировка')+'</option>').join('')+
+  '</select></label><small>Проверь дату и подходы. Сохранение в журнал — внизу.</small></section>';
+}
+function lastPerformance(d,e){
+ const last=state.history.filter(h=>h.id!==d.id&&h.date<=d.date&&h.exercises.some(item=>item.id===e.id))
+  .sort((a,b)=>a.date.localeCompare(b.date)).at(-1);
+ if(!last)return '';
+ const matches=last.exercises.filter(item=>item.id===e.id);
+ const equalNote=matches.filter(item=>item.note===e.note);
+ const items=equalNote.length?equalNote:matches;
+ return '<p class="muted prior">Ранее · '+fmt(last.date)+'<br>'+items.map(item=>
+  (item.note?esc(item.note)+' · ':'')+esc(setText(item))).join('<br>')+'</p>';
+}
+
 function calendar(){return `<h2>План тренировок</h2><div class="panel"><div class="row spread"><h3>График и уведомления</h3><span class="pill">за 24 часа</span></div><p class="muted">Выбери дни и время. Экспортируй события в календарь телефона, чтобы получать системные напоминания. После изменения графика удали старые события и импортируй новые.</p><div class="row weekdays" style="margin:12px 0">${['Вс','Пн','Вт','Ср','Чт','Пт','Сб'].map((d,i)=>`<button style="${state.settings.days.includes(i)?'background:var(--accent);color:var(--bg)':''}" onclick="toggleDay(${i})">${d}</button>`).join('')}</div><div class="fields"><label>Начало цикла<input type="date" value="${state.settings.start}" onchange="if(this.value){state.settings.start=this.value;save();render()}"></label><label>Время<input type="time" value="${state.settings.time}" onchange="if(this.value){state.settings.time=this.value;save();render()}"></label></div><br>${btn('Экспорт в календарь (.ics)','exportICS()','primary wide')}<p class="muted" style="margin-top:8px">Само приложение не отправляет фоновые push без сервера. Включение уведомлений зависит от календаря и настроек телефона.</p></div><div class="panel"><h3>Ближайшие 30 дней</h3>${schedule(today(),30).map(s=>`<div class="day"><div><strong>${parse(s.date).getDate()}</strong><br><small>${parse(s.date).toLocaleDateString('ru-RU',{weekday:'short'})}</small></div><div><b>${names[s.type]}</b><br><small>${fmt(s.date)} · ${state.settings.time}${complete(s.date)?' · выполнено':''}</small></div><select aria-label="Тип тренировки" onchange="override('${s.date}',this.value)">${['A','B','C','skip'].map(t=>`<option value="${t}" ${t===s.type?'selected':''}>${t==='skip'?'Пропуск':t}</option>`).join('')}</select></div>`).join('')}</div>${card('Добавить / перенести день',`<div class="fields"><label>Дата<input type="date" id="od" value="${today()}"></label><label>Тип<select id="ot"><option>A</option><option>B</option><option>C</option><option value="skip">Пропуск</option></select></label></div><br>${btn('Сохранить день',"override($('#od').value,$('#ot').value)")}`)}${card('Импорт личной истории',`<p class="muted">Вставь персональный код из чата. Записи будут добавлены без удаления существующих.</p><label style="margin:10px 0">Код истории<textarea id="journalCode" rows="3" placeholder="Вставить код тренировок" style="width:100%;border:1px solid var(--line);border-radius:11px;background:#222e24;color:var(--ink);padding:10px;font:16px system-ui;resize:vertical"></textarea></label>${btn('Загрузить историю',"importPrivateJournal($('#journalCode').value)",'primary wide')}`)}${card('Резервная копия',`<div class="row">${btn('Экспорт JSON','backup()')}${btn('Импорт JSON',"$('#import').click()")}</div><input id="import" type="file" accept="application/json" style="display:none" onchange="restore(this.files[0])"><p class="muted">Записи хранятся на устройстве. Резервная копия переносит историю, черновик и график на другой телефон. Облачная копия профиля дополнительно включает пульс.</p>`)} `}
 function toggleDay(i){let d=state.settings.days;if(d.includes(i)&&d.length===1)return;state.settings.days=d.includes(i)?d.filter(x=>x!==i):[...d,i];save();render()}function override(d,t){if(!d)return;state.overrides[d]=t;save();render()}
 function download(name,data,type){let url=URL.createObjectURL(new Blob([data],{type})),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000)}
@@ -781,7 +1381,7 @@ function exerciseOptions(selected){return groupOrder.map(g=>'<optgroup label="'+
 function library(){const used=new Set(state.history.flatMap(h=>h.exercises.map(e=>e.id)));return '<h2>Справочник упражнений · '+Object.keys(E).length+'</h2><p class="muted">Тренажёры, свободные веса и кардио. Выбирай по основной группе мышц.</p><div class="panel stack"><input class="wide" placeholder="Поиск упражнения или мышц" aria-label="Поиск упражнения" value="'+esc(query)+'" oninput="query=this.value;$(\'#catalog\').innerHTML=libraryItems()"><div class="fields"><label>Группа мышц<select onchange="catalogGroup=this.value;$(\'#catalog\').innerHTML=libraryItems()"><option value="all">Все группы</option>'+groupOrder.map(g=>'<option '+(catalogGroup===g?'selected':'')+'>'+esc(g)+'</option>').join('')+'</select></label><label>Каталог<select onchange="catalogFilter=this.value;$(\'#catalog\').innerHTML=libraryItems()"><option value="all" '+(catalogFilter==='all'?'selected':'')+'>Все упражнения</option><option value="new" '+(catalogFilter==='new'?'selected':'')+'>Не выполнял</option><option value="used" '+(catalogFilter==='used'?'selected':'')+'>В моём журнале</option></select></label></div><small>В журнале: '+used.size+' · В справочнике: '+Object.keys(E).length+'</small></div><div id="catalog">'+libraryItems()+'</div><small>Фото: <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener">Free Exercise DB (Unlicense)</a>. На фотографиях может быть аналогичная, а не идентичная модель тренажёра.</small>'}
 function libraryItems(){const used=new Set(state.history.flatMap(h=>h.exercises.map(e=>e.id))),q=query.trim().toLowerCase();const found=Object.entries(E).filter(([id,e])=>(catalogGroup==='all'||exerciseGroup(id)===catalogGroup)&&(catalogFilter==='all'||(catalogFilter==='used'?used.has(id):!used.has(id)))&&[e[0],e[1],exerciseGroup(id)].join(' ').toLowerCase().includes(q));if(!found.length)return '<p class="empty">Ничего не найдено</p>';return groupOrder.map(g=>{const a=found.filter(([id])=>exerciseGroup(id)===g);if(!a.length)return '';return '<details class="panel catalog-group" '+(q||catalogGroup!=='all'?'open':'')+'><summary><b>'+esc(g)+'</b> <span class="tag">'+a.length+'</span></summary>'+a.map(([id,e])=>'<article class="catalog-exercise"><div class="row spread"><h3>'+esc(e[0])+'</h3><span class="tag">'+(used.has(id)?'В журнале':'Новое')+'</span></div>'+photo(id)+'</article>').join('')+'</details>'}).join('')}
 
-function render(){refreshProfileHeader();if(profilesLocked){$('#clock').textContent=fmt(today());$('#app').innerHTML=shortcutPacketNotice()+profileScreen();$('#nav').innerHTML='';$('#nav').style.display='none';return}$('#nav').style.display='';let views={home,train,history:journalView,progress,calendar,library,health:healthView,profiles:profileScreen};$('#clock').textContent=fmt(today());$('#app').innerHTML=shortcutPacketNotice()+views[tab]();if(tab==='profiles'&&nativeHealth){for(const id of ['cloudToken','newToken','remoteId','remotePassword']){const el=$('#'+id);if(el)el.disabled=true;}const el=$('#profileStatus');if(el)el.textContent='Нативная версия: облачная запись и чтение GitHub отключены. Используйте локальные профили и резервную копию JSON.';}if(tab==='health')loadPulsePreview();$('#nav').innerHTML=[['home','⌂','Главная','Главная'],['train','＋','Тренировка','Зал'],['history','≡','Журнал','Журнал'],['progress','↗','Прогресс','Рост'],['calendar','▦','План','План'],['library','◫','Упражнения','Упр.']].map(([t,i,n,short])=>`<button class="${t===tab?'active':''}" aria-label="${n}" aria-current="${t===tab?'page':'false'}" onclick="go('${t}')"><span class="nav-icon" aria-hidden="true">${uiIcon(t)}</span><span class="nav-label nav-full">${n}</span><span class="nav-label nav-short">${short}</span></button>`).join('');tick()}
+function render(){clearShots();refreshProfileHeader();if(profilesLocked){$('#clock').textContent=fmt(today());$('#app').innerHTML=shortcutPacketNotice()+profileScreen();$('#nav').innerHTML='';$('#nav').style.display='none';return}$('#nav').style.display='';let views={home,train,history:journalView,progress,calendar,library,health:healthView,profiles:profileScreen};$('#clock').textContent=fmt(today());$('#app').innerHTML=shortcutPacketNotice()+views[tab]();if(tab==='profiles'&&nativeHealth){for(const id of ['cloudToken','newToken','remoteId','remotePassword']){const el=$('#'+id);if(el)el.disabled=true;}const el=$('#profileStatus');if(el)el.textContent='Нативная версия: облачная запись и чтение GitHub отключены. Используйте локальные профили и резервную копию JSON.';}if(tab==='health')loadPulsePreview();$('#nav').innerHTML=[['home','⌂','Главная','Главная'],['train','＋','Тренировка','Зал'],['history','≡','Журнал','Журнал'],['progress','↗','Прогресс','Рост'],['calendar','▦','План','План'],['library','◫','Упражнения','Упр.']].map(([t,i,n,short])=>`<button class="${t===tab?'active':''}" aria-label="${n}" aria-current="${t===tab?'page':'false'}" onclick="go('${t}')"><span class="nav-icon" aria-hidden="true">${uiIcon(t)}</span><span class="nav-label nav-full">${n}</span><span class="nav-label nav-short">${short}</span></button>`).join('');tick()}
 function importPrivateJournal(input){
  if(profilesLocked)return;
  const fromHash=typeof input!=='string';
@@ -813,5 +1413,8 @@ function importPrivateJournal(input){
  }catch(e){alert('Не удалось импортировать журнал. Используй файл JSON в разделе «План».');}
 }
 
-window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#pulse=')){captureShortcutPacket();render();maybeImportShortcutPacket();return}if(profilesLocked)return;if(activeProfile&&location.hash.startsWith('#journal='))enterProfileJournal();else importPrivateJournal()});captureShortcutPacket();if(!profilesLocked){importPrivateJournal();save()}render();maybeImportShortcutPacket();if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if(startupIssue){storageWarning()}else{
+window.addEventListener('hashchange',()=>{if(location.hash.startsWith('#pulse=')){captureShortcutPacket();render();maybeImportShortcutPacket();return}if(profilesLocked)return;if(activeProfile&&location.hash.startsWith('#journal='))enterProfileJournal();else importPrivateJournal()});captureShortcutPacket();if(!profilesLocked)importPrivateJournal();render();maybeImportShortcutPacket();
+}
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script></body></html>
