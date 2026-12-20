@@ -78,8 +78,8 @@ try{
   await page.waitForFunction(async version=>{
    const reg=await navigator.serviceWorker.ready;
    if(reg.installing||reg.waiting||reg.active?.state!=='activated'||reg.active!==navigator.serviceWorker.controller)return false;
-   if(!(await caches.has('training-shell-v4'))||await caches.has('training-shell-v3'))return false;
-   const shell=await (await caches.open('training-shell-v4')).match('./index.html');
+   if(!(await caches.has('training-shell-v5'))||await caches.has('training-shell-v3'))return false;
+   const shell=await (await caches.open('training-shell-v5')).match('./index.html');
    return shell&&(await shell.text()).includes('name="training-version" content="'+version+'"');
   },release);
   await page.evaluate(async()=>{state.draft.exercises[0].sets[0].r=7;save();await profileSaveTail});
