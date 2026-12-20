@@ -257,3 +257,36 @@ private struct BridgeError: LocalizedError {
     init(_ message: String) { self.message = message }
     var errorDescription: String? { message }
 }
+
+extension HealthBridge: WKUIDelegate {
+    // Limit system prompts to the bundled journal, like the HealthKit bridge.
+    private func dialogHost(_ view: WKWebView, frame: WKFrameInfo) -> UIViewController? {
+        guard view === webView, frame.isMainFrame, localPage(view.url),
+              let host = view.window?.rootViewController,
+              host.presentedViewController == nil, !host.isBeingDismissed else { return nil }
+        return host
+    }
+
+    func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String,
+                 initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
+        guard let host = dialogHost(webView, frame: frame) else {
+            completionHandler(false)
+            return
+        }
+        let dialog = UIAlertController(title: "Тренировки", message: message, preferredStyle: .alert)
+        dialog.addAction(UIAlertAction(title: "Отмена", style: .cancel) { _ in completionHandler(false) })
+        dialog.addAction(UIAlertAction(title: "Подтвердить", style: .default) { _ in completionHandler(true) })
+        host.present(dialog, animated: true)
+    }
+
+    func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String,
+                 initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
+        guard let host = dialogHost(webView, frame: frame) else {
+            completionHandler()
+            return
+        }
+        let dialog = UIAlertController(title: "Тренировки", message: message, preferredStyle: .alert)
+        dialog.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler() })
+        host.present(dialog, animated: true)
+    }
+}
