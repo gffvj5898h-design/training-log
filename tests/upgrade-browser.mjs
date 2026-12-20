@@ -12,7 +12,7 @@ let app=previous,unavailable=false;
 const server=createServer((req,res)=>{
  const path=req.url.split('?')[0];
  res.setHeader('Cache-Control','no-store');
- if(unavailable){res.writeHead(503);res.end();return}
+ if(unavailable){res.writeHead(503,{'Content-Type':'text/plain'});res.end('Service unavailable');return}
  if(path==='/training-log/'||path==='/training-log/index.html'){
   res.setHeader('Content-Type','text/html; charset=utf-8');res.end(app.html);
  }else if(path==='/training-log/sw.js'){
@@ -86,11 +86,17 @@ try{
   const updated=await snapshot();
   assert.equal(JSON.parse(updated.journal).draft.exercises[0].sets[0].r,7);
   assert.deepEqual(JSON.parse(updated.journal).history,JSON.parse(before.journal).history);
-  unavailable=true;
-  await page.goto(url);
-  await page.locator('meta[name="training-version"][content="'+release+'"]').waitFor({state:'attached'});
-  await login();
-  assert.deepEqual(await snapshot(),updated);
+  for(const mode of ['unavailable','offline']){
+   unavailable=mode==='unavailable';
+   await context.setOffline(mode==='offline');
+   const response=await page.goto(url);
+   console.log('Navigation',from,locked,mode,response.status(),response.fromServiceWorker());
+   assert.equal(response.status(),200);
+   assert.ok(response.fromServiceWorker());
+   await page.locator('meta[name="training-version"][content="'+release+'"]').waitFor({state:'attached'});
+   await login();
+   assert.deepEqual(await snapshot(),updated);
+  }
   await context.close();
   console.log('PASS: v'+from+' -> v'+release+' + offline reload, 35 sessions, settings, draft, pulse and health; encrypted profile = '+locked);
  }
