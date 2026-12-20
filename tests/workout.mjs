@@ -72,3 +72,65 @@ assert.match(run('muscleDays=28;muscleReport()'),/Грудь<\/span>.*?<b>6<\/b>
 run("for(const id of Object.keys(E)){metric=id;progressKey='';progressWeight=undefined;progress()}");
 console.log('PASS: text entry, dates, validation, draft, duplicate warning, storage, charts and muscle periods.');
 
+// Coach and charts use completed history, never drafts.
+assert.match(run("muscleFigure(groupStats().counts,'Грудь')"),/data-muscle="Грудь"/);
+assert.equal(run("Object.keys(muscleShapes).length"),run("groupOrder.length-1"));
+run("chooseMuscle('Бицепс')");
+assert.match(el('#muscleBox').innerHTML,/Нет записанных/);
+run("chooseMuscle('Грудь')");
+assert.match(el('#muscleBox').innerHTML,/Жим штанги/);
+run("state.history=[];state.settings.lifting={bench:{count:3,goal:10,step:2.5}}");
+assert.equal(run("weightPlan('bench').suggested"),undefined);
+const addSession=(days,reps)=>run("state.history.push({id:'s"+days+"',type:'A',date:add(today(),-"+days+"),exercises:[{id:'bench',sets:[{w:15,r:25},..."+JSON.stringify(reps)+".map(r=>({w:50,r}))]}]})");
+addSession(12,[12,12,10]);
+addSession(8,[11,11,11]);
+assert.equal(run("weightPlan('bench').suggested"),50);
+addSession(4,[12,11,11]);
+assert.equal(run("weightPlan('bench').suggested"),52.5);
+assert.equal(run("weightPlan('bench',add(today(),-4)).suggested"),50);
+run("state.settings.lifting.bench.step=6");
+assert.equal(run("weightPlan('bench').suggested"),50);
+addSession(1,[12,12]);
+assert.equal(run("weightPlan('bench').suggested"),undefined);
+run("state.health=Array.from({length:14},(_,i)=>({type:'sleep_hours',value:i<7?7.5:6.25,date:add(today(),-1-i)}))");
+assert.match(run("recoveryPanel()"),/7 ч 30 мин/);
+assert.match(run("recoveryPanel()"),/6 ч 15 мин/);
+run("state.health=state.health.slice(0,8)");
+assert.match(run("recoveryPanel()"),/недостаточно для сравнения/);
+run("state.health.push({type:'sleep_hours',date:today(),value:1})");
+assert.equal(run("weeklyHealth('sleep_hours',add(today(),-1)).mean"),7.5);
+assert.ok(!run('weeklyHealth("hrv",today()).days'));
+
+// The parser accepts both legacy totals and modern per-workout statistics.
+const one='<Workout workoutActivityType="HKWorkoutActivityTypeRunning" duration="24" durationUnit="min" startDate="2024-01-03 08:02:04 +0300" totalDistance="4" totalDistanceUnit="km"/>';
+const two='<Workout workoutActivityType="HKWorkoutActivityTypeRunning" duration="1800" durationUnit="s" startDate="2024-01-05 09:00:00 +0300"><WorkoutStatistics type="HKQuantityTypeIdentifierDistanceWalkingRunning" sum="3" unit="mi"/></Workout>';
+const xml='<HealthData>'+one+two+one+one.replace('Running','Cycling')+one.replace('km','bad')+'</HealthData>';
+const file=new Blob([xml]);
+ctx.TextDecoder=TextDecoder;
+ctx.DecompressionStream=DecompressionStream;
+ctx.file={slice:(...args)=>file.slice(...args),stream:()=>new ReadableStream({start(controller){
+ for(let i=0;i<xml.length;i+=7)controller.enqueue(new TextEncoder().encode(xml.slice(i,i+7)));
+ controller.close();
+}})};
+const result=await run('scanRunExport(file)');
+assert.equal(result.runs.length,2);
+assert.equal(result.skipped,1);
+assert.equal(result.runs[0].speed,10);
+assert.equal(result.runs[1].km,3*1.609344);
+ctx.file=new Blob([xml.slice(0,-14)]);
+await assert.rejects(run('scanRunExport(file)'));
+const id=result.runs[0].id;
+ctx.document.querySelectorAll=()=>[{value:id}];
+ctx.samples=result.runs;
+run("previewRuns(samples);tab='health'");
+assert.match(run('runPanel()'),/4 км/);
+const oldLength=run('state.history.length');
+await run('saveSelectedRuns()');
+await run('saveSelectedRuns()');
+assert.equal(run('state.history.length'),oldLength+1);
+assert.equal(run('state.history.at(-1).exercises[0].sets[0].r'),10);
+assert.equal(run('validProfileState(state)'),true);
+run('resetRunPreview()');
+assert.equal(run('runCandidates.length'),0);
+console.log('PASS: muscle details, load guardrails, recovery windows, XML chunking, deduplication and selected runs.');
+
