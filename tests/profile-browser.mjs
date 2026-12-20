@@ -66,6 +66,37 @@ try{
  await page.getByRole('button',{name:'Войти',exact:true}).click();await page.waitForFunction(()=>activeProfile?.name==='Test B');
  assert.equal(await page.evaluate(()=>state.history[0].id),'second-test');
  assert.equal(await page.evaluate(async()=> (await readPulseRows()).length),0);
+ // Use a clean context. The app needs no account for local journal entry.
+ const journal=await browser.newPage({serviceWorkers:'block',viewport:{width:375,height:812},isMobile:true,hasTouch:true});
+ journal.on('pageerror',e=>errors.push(String(e)));
+ await journal.route('https://**/*',r=>r.abort());
+ await journal.goto(url);
+ await journal.getByRole('button',{name:'Тренировка',exact:true}).click();
+ await journal.locator('#quickText').fill('Жим лёжа 35 кг 3×10\nБрусья 7/7');
+ await journal.locator('#quickDraft').click();
+ await journal.getByRole('button',{name:'Сохранить тренировку'}).click();
+ await journal.getByRole('button',{name:'Прогресс',exact:true}).click();
+ await journal.locator('g[data-muscle="Грудь"] path').first().dispatchEvent('click');
+ await journal.locator('#muscleBox .muscle-link').first().waitFor();
+ await journal.getByLabel('Период нагрузки').selectOption('28');
+ assert.equal(await journal.getByLabel('Период нагрузки').inputValue(),'28');
+ assert.ok(await journal.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1));
+ await journal.locator('#comparePanel summary').click();
+ const data=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64');
+ await journal.locator('.compare-pair input').first().setInputFiles({name:'sample.png',mimeType:'image/png',buffer:data});
+ await journal.waitForFunction(()=>document.querySelector('#shot0').naturalWidth===1);
+ await journal.getByRole('button',{name:'Очистить снимки'}).click();
+ assert.equal(await journal.locator('#shot0').getAttribute('src'),null);
+ await journal.getByRole('button',{name:'Главная',exact:true}).click();
+ await journal.getByRole('button',{name:'Открыть',exact:true}).click();
+ const sample='<HealthData><Workout workoutActivityType="HKWorkoutActivityTypeRunning" duration="18" durationUnit="min" startDate="2024-01-03 08:02:04 +0300" totalDistance="3" totalDistanceUnit="km"/></HealthData>';
+ await journal.locator('#runPanel input[type=file]').setInputFiles({name:'export.xml',mimeType:'application/xml',buffer:Buffer.from(sample)});
+ await journal.locator('.run-pick input').check();
+ await journal.getByRole('button',{name:'Добавить выбранные'}).click();
+ await journal.getByText('Все найденные пробежки уже в журнале.').waitFor();
+ assert.equal(await journal.evaluate(()=>state.history.length),2);
+ await journal.close();
+
  assert.deepEqual(errors,[]);
  console.log('PASS: actual browser registration, validation, password encryption, legacy migration, profile separation, reload/login, simulated GitHub upload/conflict.');
 }finally{await browser?.close();await new Promise(r=>server.close(r))}
