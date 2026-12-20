@@ -30,6 +30,16 @@ jobs:
           sparse-checkout: |
             /index.html
             /sw.js
+      - name: Load the v21 web shell for upgrade tests
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: de3647a7751d3a0da5cb3062627989af0bd9d331
+          persist-credentials: false
+          path: .v21-web
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /index.html
+            /sw.js
       - run: node tests/workout.mjs
       - run: npm install --no-save --no-package-lock playwright@1.51.1
       - run: |
@@ -37,3 +47,4 @@ jobs:
           if [ -z "$CHROME_BIN" ]; then npx playwright install --with-deps chromium; unset CHROME_BIN; fi
           node tests/profile-browser.mjs
           node tests/upgrade-browser.mjs
+          node tests/upgrade-browser.mjs .v21-web/
