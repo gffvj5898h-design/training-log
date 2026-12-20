@@ -2,10 +2,11 @@ name: Profile browser regression
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, 'feature/workout-entry-and-progress']
     paths:
       - 'index.html'
       - 'tests/profile-browser.mjs'
+      - 'tests/workout.mjs'
       - '.github/workflows/profile-browser.yml'
 permissions:
   contents: read
@@ -17,6 +18,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - run: node tests/workout.mjs
       - run: npm install --no-save --no-package-lock playwright@1.51.1
       - run: |
           export CHROME_BIN="$(command -v google-chrome || command -v chromium || true)"
