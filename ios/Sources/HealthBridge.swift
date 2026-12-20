@@ -42,7 +42,10 @@ final class HealthBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate
     private var pulseType: HKQuantityType { HKQuantityType.quantityType(forIdentifier: .heartRate)! }
     private var sleepType: HKCategoryType { HKCategoryType.categoryType(forIdentifier: .sleepAnalysis)! }
     private var readTypes: Set<HKObjectType> {
-        var types = Set<HKObjectType>([pulseType, sleepType])
+        var types = Set<HKObjectType>([pulseType, sleepType, HKObjectType.workoutType()])
+        if let distance = HKQuantityType.quantityType(forIdentifier: .distanceWalkingRunning) {
+            types.insert(distance)
+        }
         for metric in metrics {
             if let type = HKQuantityType.quantityType(forIdentifier: metric.identifier) { types.insert(type) }
         }
@@ -104,10 +107,15 @@ final class HealthBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate
                 _ = try await self.send(["kind": "connected", "scope": scope])
                 let count = try await self.syncPulse(scope: scope)
                 let (rows, errors) = await self.dailyMetrics()
+                var warnings = errors
+                do {
+                    let (runs, skipped) = try await self.recentRuns()
+                    _ = try await self.send(["kind": "runs", "scope": scope, "rows": runs, "skipped": skipped])
+                } catch { warnings.append("runs") }
                 try Task.checkCancellation()
                 _ = try await self.send(["kind": "metrics", "scope": scope, "rows": rows])
                 _ = try await self.send(["kind": "done", "scope": scope, "count": count,
-                    "metrics": rows.count, "warnings": errors])
+                    "metrics": rows.count, "warnings": warnings])
             } catch {
                 _ = try? await self.send(["kind": "error", "scope": scope,
                     "message": error.localizedDescription])
@@ -192,6 +200,31 @@ final class HealthBridge: NSObject, WKScriptMessageHandler, WKNavigationDelegate
             store.execute(query)
         }
     }
+    // Hand the journal read-only candidates. Adding them to history requires selection.
+    private func recentRuns() async throws -> ([[String: Any]], Int) {
+        let now = Date()
+        let cal = Calendar.current
+        guard let start = cal.date(byAdding: .day, value: -89, to: cal.startOfDay(for: now)),
+              let distance = HKQuantityType.quantityType(forIdentifier: .distanceWalkingRunning)
+        else { return ([], 0) }
+        let raw = try await samples(type: HKObjectType.workoutType(), from: start, to: now)
+        var rows: [[String: Any]] = []
+        var skipped = 0
+        for case let workout as HKWorkout in raw where workout.workoutActivityType == .running {
+            guard workout.startDate >= start, workout.endDate <= now else { continue }
+            let quantity = workout.statistics(for: distance)?.sumQuantity() ?? workout.totalDistance
+            guard let km = quantity?.doubleValue(for: HKUnit.meterUnit(with: .kilo)),
+                  km.isFinite, km > 0, workout.duration.isFinite, workout.duration > 0 else {
+                skipped += 1
+                continue
+            }
+            rows.append(["start": Int64(workout.startDate.timeIntervalSince1970 * 1000),
+                         "date": dayFormatter.string(from: workout.startDate),
+                         "seconds": workout.duration, "km": km])
+        }
+        return (rows, skipped)
+    }
+
     private func dailyMetrics() async -> ([[String: Any]], [String]) {
         let cal = Calendar.current
         let now = Date()
@@ -256,4 +289,37 @@ private struct BridgeError: LocalizedError {
     let message: String
     init(_ message: String) { self.message = message }
     var errorDescription: String? { message }
+}
+
+extension HealthBridge: WKUIDelegate {
+    // Limit system prompts to the bundled journal, like the HealthKit bridge.
+    private func dialogHost(_ view: WKWebView, frame: WKFrameInfo) -> UIViewController? {
+        guard view === webView, frame.isMainFrame, localPage(view.url),
+              let host = view.window?.rootViewController,
+              host.presentedViewController == nil, !host.isBeingDismissed else { return nil }
+        return host
+    }
+
+    func webView(_ webView: WKWebView, runJavaScriptConfirmPanelWithMessage message: String,
+                 initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping (Bool) -> Void) {
+        guard let host = dialogHost(webView, frame: frame) else {
+            completionHandler(false)
+            return
+        }
+        let dialog = UIAlertController(title: "Тренировки", message: message, preferredStyle: .alert)
+        dialog.addAction(UIAlertAction(title: "Отмена", style: .cancel) { _ in completionHandler(false) })
+        dialog.addAction(UIAlertAction(title: "Подтвердить", style: .default) { _ in completionHandler(true) })
+        host.present(dialog, animated: true)
+    }
+
+    func webView(_ webView: WKWebView, runJavaScriptAlertPanelWithMessage message: String,
+                 initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping () -> Void) {
+        guard let host = dialogHost(webView, frame: frame) else {
+            completionHandler()
+            return
+        }
+        let dialog = UIAlertController(title: "Тренировки", message: message, preferredStyle: .alert)
+        dialog.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler() })
+        host.present(dialog, animated: true)
+    }
 }

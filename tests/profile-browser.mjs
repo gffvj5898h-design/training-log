@@ -66,6 +66,101 @@ try{
  await page.getByRole('button',{name:'Войти',exact:true}).click();await page.waitForFunction(()=>activeProfile?.name==='Test B');
  assert.equal(await page.evaluate(()=>state.history[0].id),'second-test');
  assert.equal(await page.evaluate(async()=> (await readPulseRows()).length),0);
+ // Use a clean context. The app needs no account for local journal entry.
+ const journal=await browser.newPage({serviceWorkers:'block',viewport:{width:375,height:812},isMobile:true,hasTouch:true});
+ journal.on('pageerror',e=>errors.push(String(e)));
+ await journal.route('https://**/*',r=>r.abort());
+ await journal.goto(url);
+ await journal.getByRole('button',{name:'Тренировка',exact:true}).click();
+ await journal.locator('#quickText').fill('Жим лёжа 35 кг 3×10\nБрусья 7/7');
+ await journal.locator('#quickDraft').click();
+ await journal.getByRole('button',{name:'Сохранить тренировку'}).click();
+ await journal.getByRole('button',{name:'Прогресс',exact:true}).click();
+ await journal.locator('g[data-muscle="Грудь"] path').first().dispatchEvent('click');
+ await journal.locator('#muscleBox .muscle-link').first().waitFor();
+ await journal.getByLabel('Период нагрузки').selectOption('28');
+ assert.equal(await journal.getByLabel('Период нагрузки').inputValue(),'28');
+ assert.ok(await journal.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1));
+ await journal.locator('#comparePanel summary').click();
+ const data=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64');
+ await journal.locator('.compare-pair input').first().setInputFiles({name:'sample.png',mimeType:'image/png',buffer:data});
+ await journal.waitForFunction(()=>document.querySelector('#shot0').naturalWidth===1);
+ await journal.getByRole('button',{name:'Очистить снимки'}).click();
+ assert.equal(await journal.locator('#shot0').getAttribute('src'),null);
+ await journal.getByRole('button',{name:'Главная',exact:true}).click();
+ await journal.getByRole('button',{name:'Открыть',exact:true}).click();
+ const sample='<HealthData><Workout workoutActivityType="HKWorkoutActivityTypeRunning" duration="18" durationUnit="min" startDate="2024-01-03 08:02:04 +0300" totalDistance="3" totalDistanceUnit="km"/></HealthData>';
+ await journal.locator('#runPanel input[type=file]').setInputFiles({name:'export.xml',mimeType:'application/xml',buffer:Buffer.from(sample)});
+ await journal.locator('.run-pick input').check();
+ await journal.getByRole('button',{name:'Добавить выбранные'}).click();
+ await journal.getByText('Все найденные пробежки уже в журнале.').waitFor();
+ assert.equal(await journal.evaluate(()=>state.history.length),2);
+ // Taps must work across the full card, not just its text or the 4px dot.
+ journal.setDefaultTimeout(7500);
+ const home=()=>journal.getByRole('button',{name:'Главная',exact:true}).tap();
+ const tap=selector=>journal.locator(selector).tap();
+ const closeSheet=()=>journal.getByRole('button',{name:'Закрыть',exact:true}).tap();
+ const saved=await journal.evaluate(async()=>{
+  state.history=Array.from({length:23},(_,i)=>({id:'touch-'+i,type:'A',date:add(today(),Math.min(0,i-21)),exercises:[
+   {id:'bench',sets:[{w:20,r:25},{w:i===7?85:40,r:6}]},
+   {id:'pull',sets:[{w:null,r:6},{w:null,r:i===2?10:4}]},
+   {id:'run',sets:[{w:3,r:i===21?13:9}]}
+  ]}));
+  state.health=[{type:'sleep_hours',date:add(today(),-2),value:7.5},{type:'sleep_hours',date:add(today(),-1),value:8}];
+  await pulseBatch(await pulseDB(),[{id:'pulse-1',time:1700000000000,value:66}]);
+  save();go('home');return JSON.stringify(state);
+ });
+ await tap('.activity');
+ assert.equal(await journal.locator('#detailSheet .week-detail').count(),7);
+ await closeSheet();
+ await tap('button.week-cell:has(.current)');
+ assert.equal(await journal.locator('#detailSheet .week-detail').count(),1);
+ await tap('#detailSheet .week-detail button:first-of-type');
+ assert.equal(await journal.locator('[data-journal-id][open]').getAttribute('data-journal-id'),'touch-21');
+ await home();
+ await tap('[data-record="total"]');
+ assert.equal(await journal.locator('[data-journal-id]').count(),23);
+ for(const [id,key,position] of [['bench','1ПМ',8],['pull','Лучший подход',3],['run','Скорость в журнале',22]]){
+  await home();
+  await tap('[data-record="'+id+'"]');
+  assert.equal(await journal.locator('#progressExercise').inputValue(),id);
+  assert.equal(await journal.locator('.stat-tabs [aria-pressed=true]').textContent(),key);
+  assert.equal(await journal.locator('.trend').getAttribute('aria-valuenow'),String(position));
+ }
+ await tap('.trend circle[data-point="20"]');
+ assert.equal(await journal.locator('.trend').getAttribute('aria-valuenow'),'21');
+ await journal.getByRole('button',{name:'Следующая точка'}).tap();
+ assert.match(await journal.locator('.set-readout').textContent(),/13 км\/ч/);
+ await journal.locator('.trend').press('ArrowRight');
+ await tap('.open-session');
+ assert.equal(await journal.locator('[data-journal-id][open]').getAttribute('data-journal-id'),'touch-22');
+ await home();
+ await tap('[data-record="bench"]');
+ await tap('.interactive-plot summary');
+ await journal.locator('.plot-row').last().tap();
+ assert.equal(await journal.locator('.trend').getAttribute('aria-valuenow'),'1');
+ await tap('.open-session');
+ assert.equal(await journal.locator('[data-journal-id][open]').getAttribute('data-journal-id'),'touch-0');
+ await home();
+ await journal.getByRole('button',{name:'Открыть',exact:true}).tap();
+ await tap('.metric-button[data-health="sleep_hours"]');
+ await tap('#detailSheet .trend circle[data-point="0"]');
+ assert.match(await journal.locator('#detailSheet .latest').textContent(),/7 ч 30 мин/);
+ await closeSheet();
+ await tap('.recovery-button[data-health="sleep_hours"]');
+ await closeSheet();
+ await tap('.metric-button[data-health="weight"]');
+ assert.match(await journal.locator('#detailSheet').textContent(),/Измерений пока нет/);
+ await closeSheet();
+ await tap('.pulse-button');
+ await tap('#detailSheet .trend');
+ assert.match(await journal.locator('#detailSheet .set-readout').textContent(),/66 уд\/мин/);
+ await closeSheet();
+ assert.equal(await journal.evaluate(()=>JSON.stringify(state)),saved);
+ console.log('PASS: touch on week, day, records, chart points, keyboard, history, same-date journal links, health and pulse with no data changes.');
+
+ await journal.close();
+
  assert.deepEqual(errors,[]);
  console.log('PASS: actual browser registration, validation, password encryption, legacy migration, profile separation, reload/login, simulated GitHub upload/conflict.');
 }finally{await browser?.close();await new Promise(r=>server.close(r))}
