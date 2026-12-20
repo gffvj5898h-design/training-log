@@ -12,7 +12,8 @@
 <key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
 <key>LSRequiresIPhoneOS</key><true/>
 <key>UILaunchScreen</key><dict/>
-<key>NSHealthShareUsageDescription</key><string>Тренировки читает пульс, восстановление, сон и активность для личной истории и анализа тренировок. Данные не отправляются на GitHub.</string>
+<key>NSCameraUsageDescription</key><string>Камера позволяет выбрать новый снимок для локального сравнения формы.</string>
+<key>NSHealthShareUsageDescription</key><string>Приложение читает данные о тренировках, дистанции, пульсе, сне, весе, дыхании и активности для сравнения показателей и импорта пробежек в журнал. Данные не отправляются на GitHub.</string>
 <key>UIRequiredDeviceCapabilities</key><array><string>healthkit</string></array>
 <key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string></array>
 </dict></plist>
